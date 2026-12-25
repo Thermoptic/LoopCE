@@ -6,13 +6,13 @@
 #
 # Environment:
 #   LOOPCE_ARCH            x86_64 (default: this Mac's own architecture) or arm64
+#   LOOPCE_SDK             path to the SDK; default is the first installed one that this Swift can use
 #   LOOPCE_SIGN_IDENTITY   code signing identity; default is the one from setup-signing.sh, else ad-hoc
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 MODE="${1:-release}"
 ARCH="${LOOPCE_ARCH:-$(uname -m)}"
-SDK_PATH="$(xcrun --sdk macosx --show-sdk-path)"
 APP="build/LoopCE.app"
 CERT_NAME="LoopCE Local Signing"
 
@@ -21,6 +21,39 @@ if [[ "$MODE" == "debug" ]]; then
   FLAGS=(-Onone -g)
 else
   FLAGS=(-O -whole-module-optimization)
+fi
+
+# The Command Line Tools can hold several SDKs, and the default one may be made for a newer Swift than the
+# compiler. So try each SDK on a tiny file, and use the first one that this compiler can read.
+TMP_DIR="$(mktemp -d)"
+trap 'rm -rf "$TMP_DIR"' EXIT
+echo 'import SwiftUI' > "$TMP_DIR/probe.swift"
+
+sdk_works() {
+  [[ -d "$1" ]] && swiftc -typecheck -swift-version 5 -target "$TARGET" -sdk "$1" "$TMP_DIR/probe.swift" >/dev/null 2>&1
+}
+
+list_sdks() {
+  xcrun --sdk macosx --show-sdk-path 2>/dev/null || true
+  local dir
+  for dir in /Library/Developer/CommandLineTools/SDKs \
+    "$(xcode-select -p 2>/dev/null)/Platforms/MacOSX.platform/Developer/SDKs"; do
+    ls -d "$dir"/MacOSX*.sdk 2>/dev/null | sort -r || true
+  done
+}
+
+SDK_PATH="${LOOPCE_SDK:-}"
+if [[ -z "$SDK_PATH" ]]; then
+  echo "Looking for an SDK that fits this Swift version..."
+  while IFS= read -r sdk; do
+    if sdk_works "$sdk"; then SDK_PATH="$sdk"; break; fi
+    echo "  does not fit: $sdk"
+  done < <(list_sdks)
+fi
+if [[ -z "$SDK_PATH" ]]; then
+  echo "ERROR: none of the installed SDKs fits this compiler:" >&2
+  swiftc --version >&2 || true
+  exit 1
 fi
 
 SOURCES=()
