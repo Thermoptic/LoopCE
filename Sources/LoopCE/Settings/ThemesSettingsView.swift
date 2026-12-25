@@ -48,7 +48,7 @@ struct ThemesSettingsView: View {
                     .frame(width: 112, height: 112)
                     .environment(\.themeIsStill, !isChosen && hovered != item)
                 Text(item.name)
-                    .font(.system(size: 12, weight: isChosen ? .semibold : .regular))
+                    .font(.system(size: 12, weight: isChosen ? Font.Weight.semibold : Font.Weight.regular))
             }
             .padding(.vertical, 8)
             .frame(width: 124)
