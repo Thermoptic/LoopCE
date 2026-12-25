@@ -42,12 +42,22 @@ list_sdks() {
   done
 }
 
+# The SDK that worked last time is remembered, so the search is only made once
+SDK_CACHE="build/sdk-path"
+
 SDK_PATH="${LOOPCE_SDK:-}"
+if [[ -z "$SDK_PATH" && -f "$SDK_CACHE" ]]; then
+  cached="$(cat "$SDK_CACHE")"
+  if sdk_works "$cached"; then SDK_PATH="$cached"; fi
+fi
 if [[ -z "$SDK_PATH" ]]; then
-  echo "Looking for an SDK that fits this Swift version..."
+  echo "Looking for an SDK that fits this Swift version (only needed once)..."
   while IFS= read -r sdk; do
-    if sdk_works "$sdk"; then SDK_PATH="$sdk"; break; fi
-    echo "  does not fit: $sdk"
+    if sdk_works "$sdk"; then
+      SDK_PATH="$sdk"
+      mkdir -p build && echo "$sdk" > "$SDK_CACHE"
+      break
+    fi
   done < <(list_sdks)
 fi
 if [[ -z "$SDK_PATH" ]]; then
