@@ -15,6 +15,8 @@ struct TangerineRingView: View {
     let embraces: Bool
     let thickness: CGFloat
 
+    @Environment(\.themeIsStill) private var isStill
+
     @State private var dot: Double = -20
     @State private var speed: Double = 0
     @State private var trail: Double = 90
@@ -44,7 +46,7 @@ struct TangerineRingView: View {
             marker
         }
         .onReceive(ThemeAnimation.frames) { _ in
-            self.step()
+            if !self.isStill { self.step() }
         }
     }
 

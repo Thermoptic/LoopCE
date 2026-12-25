@@ -48,16 +48,8 @@ struct SettingsSection<Content: View>: View {
             }
             .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)
-            // The shadow is on the background only: it misbehaves on AppKit controls
-            .background(
-                RoundedRectangle(cornerRadius: 10)
-                    .fill(Color(NSColor.controlBackgroundColor))
-                    .shadow(color: Color.black.opacity(0.08), radius: 3, x: 0, y: 1)
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 10)
-                    .stroke(Color.primary.opacity(0.07), lineWidth: 1)
-            )
+            .background(RoundedRectangle(cornerRadius: 10).fill(Color(Palette.card)))
+            .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color(Palette.border), lineWidth: 1))
         }
     }
 }

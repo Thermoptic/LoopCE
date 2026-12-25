@@ -15,6 +15,8 @@ struct MintRingView: View {
     let embraces: Bool
     let thickness: CGFloat
 
+    @Environment(\.themeIsStill) private var isStill
+
     @State private var middle: Double = -120
     @State private var inner: Double = 180
     @State private var outer: Double = -90
@@ -45,7 +47,7 @@ struct MintRingView: View {
             beads
         }
         .onReceive(ThemeAnimation.frames) { _ in
-            self.step()
+            if !self.isStill { self.step() }
         }
     }
 

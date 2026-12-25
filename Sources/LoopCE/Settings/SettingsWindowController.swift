@@ -21,6 +21,8 @@ class SettingsWindowController: NSObject, NSWindowDelegate {
                 defer: false
             )
             window.title = "LoopCE Settings"
+            window.titlebarAppearsTransparent = true
+            window.backgroundColor = Palette.window
             window.isReleasedWhenClosed = false
             window.contentView = NSHostingView(rootView: SettingsView())
             window.contentMinSize = NSSize(width: 760, height: 480)

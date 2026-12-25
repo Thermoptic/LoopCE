@@ -15,6 +15,8 @@ struct SunsetRingView: View {
     let embraces: Bool
     let thickness: CGFloat
 
+    @Environment(\.themeIsStill) private var isStill
+
     @State private var center: Double = 30
     @State private var length: Double = 180
     @State private var time: Double = 0
@@ -40,7 +42,7 @@ struct SunsetRingView: View {
             band
         }
         .onReceive(ThemeAnimation.frames) { _ in
-            self.step()
+            if !self.isStill { self.step() }
         }
     }
 

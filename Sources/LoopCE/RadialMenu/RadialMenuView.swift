@@ -23,19 +23,21 @@ struct RadialMenuView: View {
     @Default(.radialMenuCornerRadius) private var cornerRadius
     @Default(.radialMenuThickness) private var thickness
     @Default(.radialMenuDotRadius) private var dotRadius
-    @Default(.theme) private var theme
+    @Default(.theme) private var chosenTheme
+    private let shownTheme: Theme?
     @Default(.animationConfiguration) private var animationConfiguration
 
     /// - Parameter isExample: a still picture for the settings window
-    init(window: Window?, startingAction: WindowAction = WindowAction(.noAction), isExample: Bool = false) {
+    init(window: Window?, startingAction: WindowAction = WindowAction(.noAction), isExample: Bool = false, shownTheme: Theme? = nil) {
         self.window = window
         self.isExample = isExample
+        self.shownTheme = shownTheme
         self.showsWarning = window == nil && !isExample
         self._currentAction = State(initialValue: startingAction)
         let startingAngle = startingAction.radialMenuAngle(window: window)
         self._angle = State(initialValue: startingAngle?.degrees ?? 0)
         self._showsSegment = State(initialValue: startingAngle != nil)
-        self._showsCenterDot = State(initialValue: isExample || LoopManager.mouseInCenter)
+        self._showsCenterDot = State(initialValue: shownTheme == nil && (isExample || LoopManager.mouseInCenter))
     }
 
     private var isCircle: Bool {
@@ -83,6 +85,11 @@ struct RadialMenuView: View {
     /// The dot never covers the ring
     private var dotSize: CGFloat {
         2 * min(dotRadius, max(RadialMenuView.size / 2 - thickness, 0))
+    }
+
+    /// The theme that was asked for, or else the one the user has chosen
+    private var theme: Theme {
+        shownTheme ?? chosenTheme
     }
 
     private var canvas: CGFloat {
@@ -147,7 +154,7 @@ struct RadialMenuView: View {
             RingEffectView(cornerRadius: outerRadius, thickness: thickness)
 
             LinearGradient(
-                gradient: Gradient(colors: [Color(LoopAccent.primary), Color(LoopAccent.secondary)]),
+                gradient: Gradient(colors: [Color(LoopAccent.primary(for: theme)), Color(LoopAccent.secondary(for: theme))]),
                 startPoint: .topLeading,
                 endPoint: .bottomTrailing
             )
@@ -251,7 +258,7 @@ struct RingEffectView: NSViewRepresentable {
     let thickness: CGFloat
 
     func makeNSView(context _: Context) -> NSVisualEffectView {
-        let view = NSVisualEffectView()
+        let view = ClickThroughEffectView()
         view.material = .hudWindow
         view.blendingMode = .behindWindow
         view.state = .active
@@ -281,5 +288,12 @@ struct RingEffectView: NSViewRepresentable {
             path.fill()
             return true
         }
+    }
+}
+
+/// Lets clicks through to the button behind, for the theme tiles in Settings
+private class ClickThroughEffectView: NSVisualEffectView {
+    override func hitTest(_: NSPoint) -> NSView? {
+        nil
     }
 }

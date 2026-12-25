@@ -15,6 +15,8 @@ struct PorcelainRingView: View {
     let embraces: Bool
     let thickness: CGFloat
 
+    @Environment(\.themeIsStill) private var isStill
+
     @State private var knobAngle: Double = -90
     @State private var arcLength: Double = 140
     @State private var time: Double = 0
@@ -40,7 +42,7 @@ struct PorcelainRingView: View {
             knob
         }
         .onReceive(ThemeAnimation.frames) { _ in
-            self.step()
+            if !self.isStill { self.step() }
         }
     }
 

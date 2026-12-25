@@ -19,8 +19,9 @@ private struct SettingsTab: Identifiable {
         SettingsTab(id: 1, title: "Placements", symbol: "▦", color: Color(red: 0.20, green: 0.68, blue: 0.52)),
         SettingsTab(id: 2, title: "Behavior", symbol: "✦", color: Color(red: 0.95, green: 0.55, blue: 0.22)),
         SettingsTab(id: 3, title: "Appearance", symbol: "◐", color: Color(red: 0.66, green: 0.38, blue: 0.86)),
-        SettingsTab(id: 4, title: "Advanced", symbol: "≡", color: Color(red: 0.48, green: 0.51, blue: 0.56)),
-        SettingsTab(id: 5, title: "About", symbol: "i", color: Color(red: 0.90, green: 0.33, blue: 0.45))
+        SettingsTab(id: 4, title: "Themes", symbol: "✿", color: Color(red: 0.18, green: 0.66, blue: 0.80)),
+        SettingsTab(id: 5, title: "Advanced", symbol: "≡", color: Color(red: 0.48, green: 0.51, blue: 0.56)),
+        SettingsTab(id: 6, title: "About", symbol: "i", color: Color(red: 0.90, green: 0.33, blue: 0.45))
     ]
 }
 
@@ -39,7 +40,7 @@ struct SettingsView: View {
             detail
         }
         .frame(minWidth: 760, maxWidth: .infinity, minHeight: 480, maxHeight: .infinity)
-        .background(Color(NSColor.windowBackgroundColor))
+        .background(Color(Palette.window))
     }
 
     private var sidebar: some View {
@@ -55,6 +56,8 @@ struct SettingsView: View {
         }
         .padding(10)
         .frame(width: 176)
+        .frame(maxHeight: .infinity)
+        .background(Color(Palette.sidebar))
     }
 
     private func sidebarButton(_ item: SettingsTab) -> some View {
@@ -74,12 +77,12 @@ struct SettingsView: View {
                 .frame(width: 22, height: 22)
 
                 Text(item.title)
-                    .foregroundColor(isSelected ? Color.white : Color.primary)
+                    .foregroundColor(Color.primary)
                 Spacer()
             }
             .padding(.horizontal, 8)
             .padding(.vertical, 5)
-            .background(RoundedRectangle(cornerRadius: 7).fill(isSelected ? Color.accentColor : Color.clear))
+            .background(RoundedRectangle(cornerRadius: 7).fill(isSelected ? Color(Palette.selected) : Color.clear))
             .contentShape(Rectangle())
         })
         .buttonStyle(PlainButtonStyle())
@@ -115,8 +118,9 @@ struct SettingsView: View {
             if tab == 1 { PlacementsSettingsView() }
             if tab == 2 { BehaviorSettingsView() }
             if tab == 3 { AppearanceSettingsView() }
-            if tab == 4 { AdvancedSettingsView() }
-            if tab == 5 { AboutSettingsView() }
+            if tab == 4 { ThemesSettingsView() }
+            if tab == 5 { AdvancedSettingsView() }
+            if tab == 6 { AboutSettingsView() }
         }
     }
 }
@@ -225,14 +229,8 @@ struct AppearanceSettingsView: View {
 
     var body: some View {
         SettingsPage {
-            SettingsSection("Themes") {
-                Picker("Theme", selection: $theme) {
-                    ForEach(Theme.allCases) { Text($0.name).tag($0) }
-                }
-                .frame(width: 260)
-                if theme != .standard {
-                    HintText("The theme sets its own colors and a round menu.")
-                }
+            if theme != .standard {
+                HintText("The colors and the round shape come from the theme chosen under Themes.")
             }
 
             if theme == .standard {

@@ -15,6 +15,8 @@ struct EmberRingView: View {
     let embraces: Bool
     let thickness: CGFloat
 
+    @Environment(\.themeIsStill) private var isStill
+
     @State private var head: Double = -90
     @State private var arcLength: Double = 90
     @State private var time: Double = 0
@@ -44,7 +46,7 @@ struct EmberRingView: View {
             lights
         }
         .onReceive(ThemeAnimation.frames) { _ in
-            self.step()
+            if !self.isStill { self.step() }
         }
     }
 

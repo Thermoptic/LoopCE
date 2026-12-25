@@ -23,7 +23,7 @@ Things that Loop 1.2.0, which this is based on, doesn't have:
 - Keep a strip free at the top, bottom, left or right, like a menu bar of your own.
 - Windows that get there some other way (the green button, dragging) are moved out just afterwards.
 
-**Themes** (Settings → Appearance)
+**Themes** (Settings → Themes)
 - Standard, **Dusk**, **Porcelain**, **Ember**, **Mint**, **Sunset**, **Tangerine** and **Frost**.
 - Each theme animates in its own way, depending on what you are aiming at. Completely unnecessary. Highly recommended.
 

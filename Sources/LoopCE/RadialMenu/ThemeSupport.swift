@@ -89,6 +89,18 @@ enum Theme: Int, Codable, CaseIterable, Identifiable {
     }
 }
 
+/// Set for the theme tiles that shouldn't move
+private struct ThemeIsStillKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    var themeIsStill: Bool {
+        get { self[ThemeIsStillKey.self] }
+        set { self[ThemeIsStillKey.self] = newValue }
+    }
+}
+
 enum ThemeColor {
     static func make(_ red: CGFloat, _ green: CGFloat, _ blue: CGFloat) -> NSColor {
         NSColor(srgbRed: red, green: green, blue: blue, alpha: 1)

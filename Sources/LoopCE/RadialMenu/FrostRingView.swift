@@ -15,6 +15,8 @@ struct FrostRingView: View {
     let embraces: Bool
     let thickness: CGFloat
 
+    @Environment(\.themeIsStill) private var isStill
+
     /// How far out each piece is, starting to the right and going clockwise
     @State private var lifts: [Double] = Array(repeating: 0, count: 8)
     @State private var time: Double = 0
@@ -36,7 +38,7 @@ struct FrostRingView: View {
             pieces
         }
         .onReceive(ThemeAnimation.frames) { _ in
-            self.step()
+            if !self.isStill { self.step() }
         }
     }
 

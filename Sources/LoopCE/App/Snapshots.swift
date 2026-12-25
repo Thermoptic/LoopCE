@@ -13,7 +13,7 @@ enum Snapshots {
         checkFrames()
 
         let folder = URL(fileURLWithPath: directory, isDirectory: true)
-        let names = ["keybinds", "placements", "behavior", "appearance", "advanced", "about"]
+        let names = ["keybinds", "placements", "behavior", "appearance", "themes", "advanced", "about"]
         for (index, name) in names.enumerated() {
             draw(NSHostingView(rootView: SettingsView(tab: index)), size: NSSize(width: 800, height: 860), to: folder, name: name)
         }
