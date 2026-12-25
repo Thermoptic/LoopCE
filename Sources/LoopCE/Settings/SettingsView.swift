@@ -14,7 +14,7 @@ private struct SettingsTab: Identifiable {
     let symbol: String
     let color: Color
 
-    static let all = [
+    static let all: [SettingsTab] = [
         SettingsTab(id: 0, title: "Keybinds", symbol: "⌘", color: Color(red: 0.25, green: 0.52, blue: 0.96)),
         SettingsTab(id: 1, title: "Placements", symbol: "▦", color: Color(red: 0.20, green: 0.68, blue: 0.52)),
         SettingsTab(id: 2, title: "Behavior", symbol: "✦", color: Color(red: 0.95, green: 0.55, blue: 0.22)),
@@ -74,7 +74,7 @@ struct SettingsView: View {
                 .frame(width: 22, height: 22)
 
                 Text(item.title)
-                    .foregroundColor(isSelected ? .white : .primary)
+                    .foregroundColor(isSelected ? Color.white : Color.primary)
                 Spacer()
             }
             .padding(.horizontal, 8)
