@@ -24,12 +24,13 @@ Things that Loop 1.2.0, which this is based on, doesn't have:
 - Windows that get there some other way (the green button, dragging) are moved out just afterwards.
 
 **Themes** (Settings → Themes)
-- Standard, **Dusk**, **Porcelain**, **Ember**, **Mint**, **Sunset**, **Tangerine** and **Frost**.
+- **Standard** (a glossy ring in your macOS accent color), **Dusk**, **Porcelain**, **Ember**, **Mint**, **Sunset**, **Tangerine** and **Frost**.
 - Each theme animates in its own way, depending on what you are aiming at. Completely unnecessary. Highly recommended.
 
 **Radial menu**
 - The whole hole in the middle now chooses the center, and a dot shows that you have it.
 - Adjustable size of that dot.
+- The ring shows the direction also for actions that don't move the window anywhere, such as Minimize.
 
 **Everyday things**
 - **All at once** slider for all the padding values.
@@ -56,7 +57,7 @@ X and Y of a placement are measured from the top left corner of the free screen 
 
 ## A tour of the settings
 
-The windows below are from LoopCE 0.9.0.
+The windows below are from LoopCE 0.9.0. The Standard theme has been redesigned since then.
 
 ### Keybinds
 
@@ -94,7 +95,7 @@ The other pages are **Behavior**, **Appearance**, **Advanced** and **About**.
 
 ## Install
 
-1. Download the zip from [Releases](../../releases) and unzip it. It is built for Intel Macs.
+1. Download **LoopCE-0.10.2.zip** from [Releases](../../releases) and unzip it. It is built for Intel Macs.
 2. Move it to Applications. The first time, right-click it and choose **Open**, since it isn't notarized by Apple.
 3. Turn on LoopCE under System Preferences → Security & Privacy → Privacy → **Accessibility**. It starts working within a second.
 
