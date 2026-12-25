@@ -18,6 +18,11 @@ enum Defaults {
         fileprivate init(name: String) {
             self.name = name
         }
+
+        /// Whether a stored value, for example from a settings file, can be read as this key's type
+        func accepts(_: Any) -> Bool {
+            false
+        }
     }
 
     final class Key<Value: Codable>: Keys {
@@ -26,6 +31,10 @@ enum Defaults {
         init(_ name: String, default defaultValue: Value) {
             self.defaultValue = defaultValue
             super.init(name: name)
+        }
+
+        override func accepts(_ object: Any) -> Bool {
+            DefaultsStore.shared.decode(object, as: Value.self) != nil
         }
     }
 
@@ -63,6 +72,27 @@ final class DefaultsStore: ObservableObject {
         Notification.Name.settingChanged.post(object: key.name)
     }
 
+    /// The value as it is saved, or nil if it was never changed
+    func stored(_ name: String) -> Any? {
+        userDefaults.object(forKey: name)
+    }
+
+    /// Sets all of these keys at once. Those without a value go back to their default.
+    func replace(_ keys: [Defaults.Keys], with values: [String: Any]) {
+        objectWillChange.send()
+        for key in keys {
+            cache[key.name] = nil
+            if let value = values[key.name] {
+                userDefaults.set(value, forKey: key.name)
+            } else {
+                userDefaults.removeObject(forKey: key.name)
+            }
+        }
+        for key in keys {
+            Notification.Name.settingChanged.post(object: key.name)
+        }
+    }
+
     // Simple values are stored natively, so `defaults write` works as documented. The rest is stored as JSON.
     private func encode<Value: Codable>(_ value: Value) -> Any? {
         if let value = value as? Bool { return value }
@@ -72,7 +102,7 @@ final class DefaultsStore: ObservableObject {
         return try? JSONEncoder().encode([value])
     }
 
-    private func decode<Value: Codable>(_ object: Any?, as _: Value.Type) -> Value? {
+    func decode<Value: Codable>(_ object: Any?, as _: Value.Type) -> Value? {
         guard let object = object else { return nil }
         if Value.self == Bool.self { return (object as? NSNumber)?.boolValue as? Value }
         if Value.self == CGFloat.self { return (object as? NSNumber).map { CGFloat($0.doubleValue) } as? Value }

@@ -78,6 +78,21 @@ enum Snapshots {
             exit(1)
         }
 
+        // Free space: the largest rectangle beside the other windows
+        let screen = CGRect(x: 0, y: 0, width: 1200, height: 900)
+        let leftWindow = CGRect(x: 0, y: 0, width: 500, height: 900)
+        let topRight = CGRect(x: 500, y: 0, width: 700, height: 300)
+        guard
+            FreeSpace.largest(in: screen, avoiding: []) == screen,
+            FreeSpace.largest(in: screen, avoiding: [screen]) == screen,
+            FreeSpace.largest(in: screen, avoiding: [leftWindow, topRight])
+            == CGRect(x: 500, y: 300, width: 700, height: 600),
+            FreeSpace.largest(in: screen, avoiding: [leftWindow, CGRect(x: 500, y: 0, width: 700, height: 900)]) == nil
+        else {
+            print("FAILED: free space is off")
+            exit(1)
+        }
+
         // Settings must survive being saved and read back
         let keybinds = Defaults[.keybinds]
         guard

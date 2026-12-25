@@ -30,6 +30,10 @@ Under Settings → Placements you can save exact positions and sizes, in pixels 
 
 Also under Settings → Placements: keep a number of pixels free at the top, bottom, left or right of the screen. LoopCE's own actions treat the rest as the whole screen. macOS can't be told about the reserved strip, so windows placed there in other ways (the green button, dragging) are moved out just afterwards.
 
+### Free space and settings file
+
+Settings → Behavior → **Maximize only fills the free space** makes Maximize use the largest area that no other window covers. Settings → Advanced has **Export…** and **Import…** for all settings, keybinds and placements.
+
 X and Y are measured from the top left corner of the free screen area, below the menu bar, beside the Dock and outside the reserved area. Pixel placements ignore the padding setting.
 
 ## Install
@@ -72,7 +76,7 @@ Based on **Loop 1.2.0** (December 2024). Later versions rely more heavily on Swi
 
 Windows are always resized in the order size, position, size, as [Rectangle](https://github.com/rxhanson/Rectangle) does. No Rectangle code is included.
 
-**Left out:** automatic updates (they would install a version that can't run on Catalina), Stage Manager and macOS 15 tiling, wallpaper colors, alternative icons, import and export of keybinds, translations, and features added after 1.2.0 such as stashing and trackpad gestures.
+**Left out:** automatic updates (they would install a version that can't run on Catalina), Stage Manager and macOS 15 tiling, wallpaper colors, alternative icons, translations, and features added after 1.2.0 such as stashing and trackpad gestures.
 
 ## License
 

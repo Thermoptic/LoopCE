@@ -36,6 +36,7 @@ extension Defaults.Keys {
     static let animationConfiguration = Key<AnimationConfiguration>("animationConfiguration", default: .fast)
     static let windowSnapping = Key<Bool>("windowSnapping", default: false)
     static let restoreWindowFrameOnDrag = Key<Bool>("restoreWindowFrameOnDrag", default: false)
+    static let maximizeFillsFreeSpace = Key<Bool>("maximizeFillsFreeSpace", default: false)
     static let enablePadding = Key<Bool>("enablePadding", default: false)
     static let padding = Key<PaddingModel>("padding", default: .zero)
     static let reservedArea = Key<ReservedArea>("reservedArea", default: .zero)

@@ -53,6 +53,7 @@ struct BehaviorSettingsView: View {
     @Default(.resizeWindowUnderCursor) private var resizeWindowUnderCursor
     @Default(.focusWindowOnResize) private var focusWindowOnResize
     @Default(.enablePadding) private var enablePadding
+    @Default(.maximizeFillsFreeSpace) private var maximizeFillsFreeSpace
     @Default(.padding) private var padding
 
     var body: some View {
@@ -80,6 +81,8 @@ struct BehaviorSettingsView: View {
             SettingsSection("Windows") {
                 Toggle("Snap windows dragged to a screen edge", isOn: $windowSnapping)
                 Toggle("Restore the window's original size when it is dragged", isOn: $restoreWindowFrameOnDrag)
+                Toggle("Maximize only fills the free space", isOn: $maximizeFillsFreeSpace)
+                HintText("Maximize takes the largest area that no other window covers. Without one it fills the screen.")
             }
 
             SettingsSection("Cursor") {
@@ -198,6 +201,14 @@ struct AdvancedSettingsView: View {
                 Toggle("Hide Loop until a direction is chosen", isOn: $hideUntilDirectionIsChosen)
                 Toggle("Haptic feedback", isOn: $hapticFeedback)
                 SliderRow(title: "Grow, shrink and move by", value: $sizeIncrement, range: 5 ... 50)
+            }
+
+            SettingsSection("Settings file") {
+                HintText("Settings, keybinds and placements in one file, as a backup or for another Mac.")
+                HStack {
+                    Button("Export…") { SettingsFile.export() }
+                    Button("Import…") { SettingsFile.importSettings() }
+                }
             }
 
             SettingsSection("Excluded apps") {

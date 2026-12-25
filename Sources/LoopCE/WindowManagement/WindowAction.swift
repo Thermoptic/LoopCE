@@ -165,6 +165,11 @@ struct WindowAction: Codable, Identifiable, Hashable, Equatable {
 
         result = calculateTargetFrame(direction, window, bounds, isPreview)
 
+        if !disablePadding, direction == .maximize, Defaults[.maximizeFillsFreeSpace], let window = window,
+           let free = FreeSpace.largest(in: bounds, avoiding: FreeSpace.otherWindows(than: window.cgWindowID)) {
+            result = free
+        }
+
         if !disablePadding {
             // If window can't be resized, center it within the already-resized frame.
             if let window = window, window.isResizable == false {
