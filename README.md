@@ -60,7 +60,9 @@ The windows below are from LoopCE 0.9.0.
 
 ### Keybinds
 
-<img src="Resources/screenshots/keybinds.png" width="720" alt="The Keybinds page, with the trigger key options and the list of keybinds">
+<p align="center">
+  <img src="Resources/screenshots/keybinds.png" width="720" alt="The Keybinds page, with the trigger key options and the list of keybinds">
+</p>
 
 This is where you decide how Loop is opened and what the keys do.
 
@@ -70,7 +72,9 @@ This is where you decide how Loop is opened and what the keys do.
 
 ### Placements
 
-<img src="Resources/screenshots/placements.png" width="720" alt="The Placements page, showing Reserved area and Radial menu directions">
+<p align="center">
+  <img src="Resources/screenshots/placements.png" width="720" alt="The Placements page, showing Reserved area and Radial menu directions">
+</p>
 
 For those who want a window in exactly the same spot, down to the pixel.
 
@@ -80,7 +84,9 @@ For those who want a window in exactly the same spot, down to the pixel.
 
 ### Themes
 
-<img src="Resources/screenshots/themes.png" width="720" alt="The Themes page with eight radial menu themes, Sunset selected">
+<p align="center">
+  <img src="Resources/screenshots/themes.png" width="720" alt="The Themes page with eight radial menu themes, Sunset selected">
+</p>
 
 Eight looks for the radial menu. **Standard** follows the accent color of macOS. Click one to use it; the chosen one gets a frame around it. It moves on its own, and the others come to life when you point at them.
 
