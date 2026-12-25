@@ -1,0 +1,44 @@
+name: Build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check for syntax that Catalina's Swift lacks
+        run: bash scripts/check-swift53.sh
+
+      - name: Build for Intel, macOS 10.15
+        run: |
+          swiftc --version
+          LOOPCE_ARCH=x86_64 bash scripts/build.sh
+          lipo -archs build/LoopCE.app/Contents/MacOS/LoopCE
+          otool -l build/LoopCE.app/Contents/MacOS/LoopCE | grep -A4 -E 'LC_BUILD_VERSION|LC_VERSION_MIN'
+          ditto -c -k --keepParent build/LoopCE.app LoopCE.zip
+
+      - name: Self-check and draw the settings window
+        run: |
+          mkdir -p snapshots
+          LOOPCE_ARCH="$(uname -m)" bash scripts/build.sh
+          build/LoopCE.app/Contents/MacOS/LoopCE --snapshot snapshots
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LoopCE
+          path: LoopCE.zip
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: snapshots
+          path: snapshots

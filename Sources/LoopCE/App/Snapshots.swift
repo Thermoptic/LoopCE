@@ -1,0 +1,83 @@
+//
+//  Snapshots.swift
+//  LoopCE
+//
+//  `LoopCE --snapshot <folder>` checks the window math and draws every settings page to a PNG, then quits.
+//  Used by the GitHub build, so that a broken layout shows up without a Catalina Mac at hand.
+//
+
+import SwiftUI
+
+enum Snapshots {
+    static func run(directory: String) {
+        checkFrames()
+
+        let folder = URL(fileURLWithPath: directory, isDirectory: true)
+        let names = ["keybinds", "behavior", "appearance", "advanced", "about"]
+        for (index, name) in names.enumerated() {
+            draw(NSHostingView(rootView: SettingsView(tab: index)), size: NSSize(width: 680, height: 860), to: folder, name: name)
+        }
+
+        let radial = RadialMenuView(window: nil, startingAction: WindowAction(.topRightQuarter), isExample: true)
+        draw(NSHostingView(rootView: radial), size: NSSize(width: 100, height: 100), to: folder, name: "radial")
+        draw(PreviewContentView(), size: NSSize(width: 400, height: 300), to: folder, name: "preview")
+
+        print("Snapshots finished")
+        exit(0)
+    }
+
+    private static func checkFrames() {
+        let bounds = CGRect(x: 0, y: 0, width: 1200, height: 900)
+        let expected: [(WindowDirection, CGRect)] = [
+            (.maximize, bounds),
+            (.leftHalf, CGRect(x: 0, y: 0, width: 600, height: 900)),
+            (.bottomRightQuarter, CGRect(x: 600, y: 450, width: 600, height: 450)),
+            (.rightThird, CGRect(x: 800, y: 0, width: 400, height: 900))
+        ]
+        for (direction, frame) in expected {
+            let result = WindowAction(direction).getFrame(window: nil, bounds: bounds, disablePadding: true)
+            guard result.approximatelyEqual(to: frame, tolerance: 0.5) else {
+                print("FAILED: \(direction) gave \(result), expected \(frame)")
+                exit(1)
+            }
+        }
+
+        // Settings must survive being saved and read back
+        let keybinds = Defaults[.keybinds]
+        guard
+            let data = try? JSONEncoder().encode([keybinds]),
+            let decoded = try? JSONDecoder().decode([[WindowAction]].self, from: data),
+            decoded.first == keybinds
+        else {
+            print("FAILED: keybinds can't be saved")
+            exit(1)
+        }
+    }
+
+    private static func draw(_ view: NSView, size: NSSize, to folder: URL, name: String) {
+        let window = NSWindow(
+            contentRect: NSRect(origin: NSPoint(x: 50, y: 50), size: size),
+            styleMask: [.borderless],
+            backing: .buffered,
+            defer: false
+        )
+        window.isReleasedWhenClosed = false
+        window.contentView = view
+        window.orderFrontRegardless()
+        RunLoop.current.run(until: Date(timeIntervalSinceNow: 1))
+
+        guard let bitmap = view.bitmapImageRepForCachingDisplay(in: view.bounds) else {
+            print("FAILED: couldn't draw \(name)")
+            exit(1)
+        }
+        view.cacheDisplay(in: view.bounds, to: bitmap)
+        let file = folder.appendingPathComponent(name + ".png")
+        do {
+            try bitmap.representation(using: .png, properties: [:])?.write(to: file)
+        } catch {
+            print("FAILED: \(error.localizedDescription)")
+            exit(1)
+        }
+        window.close()
+    }
+}

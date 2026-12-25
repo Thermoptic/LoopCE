@@ -1,0 +1,185 @@
+//
+//  RadialMenuView.swift
+//  Loop
+//
+//  Created by Kai Azim on 2023-01-24.
+//  Rewritten for LoopCE with the SwiftUI that exists on macOS 10.15.
+//
+
+import SwiftUI
+
+struct RadialMenuView: View {
+    static let size: CGFloat = 100
+
+    @State private var currentAction: WindowAction
+    @State private var angle: Double
+
+    private let window: Window?
+    private let showsWarning: Bool
+
+    @Default(.radialMenuCornerRadius) private var cornerRadius
+    @Default(.radialMenuThickness) private var thickness
+    @Default(.animationConfiguration) private var animationConfiguration
+
+    /// - Parameter isExample: a still picture for the settings window
+    init(window: Window?, startingAction: WindowAction = WindowAction(.noAction), isExample: Bool = false) {
+        self.window = window
+        self.showsWarning = window == nil && !isExample
+        self._currentAction = State(initialValue: startingAction)
+        self._angle = State(initialValue: startingAction.radialMenuAngle(window: window)?.degrees ?? 0)
+    }
+
+    private var isCircle: Bool {
+        cornerRadius >= RadialMenuView.size / 2 - 2
+    }
+
+    // A circle is just the largest possible corner radius
+    private var outerRadius: CGFloat {
+        isCircle ? RadialMenuView.size / 2 : cornerRadius
+    }
+
+    var body: some View {
+        ZStack {
+            RingEffectView(cornerRadius: outerRadius, thickness: thickness)
+
+            LinearGradient(
+                gradient: Gradient(colors: [Color(LoopAccent.primary), Color(LoopAccent.secondary)]),
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+            .mask(selection)
+            .mask(ring)
+
+            RoundedRectangle(cornerRadius: outerRadius)
+                .strokeBorder(Color.primary.opacity(0.15), lineWidth: 1)
+
+            RoundedRectangle(cornerRadius: max(outerRadius - thickness, 0))
+                .strokeBorder(Color.primary.opacity(0.15), lineWidth: 1)
+                .padding(thickness - 1)
+
+            centerImage
+        }
+        .frame(width: RadialMenuView.size, height: RadialMenuView.size)
+        .scaleEffect(currentAction.direction == .maximize ? 0.85 : 1)
+        .onReceive(NotificationCenter.default.publisher(for: .updateUIDirection)) { notification in
+            if self.isLive, let action = notification.userInfo?["action"] as? WindowAction {
+                self.update(to: action)
+            }
+        }
+    }
+
+    private var isLive: Bool {
+        window != nil || showsWarning
+    }
+
+    private var ring: some View {
+        RoundedRectangle(cornerRadius: outerRadius)
+            .strokeBorder(Color.black, lineWidth: thickness)
+    }
+
+    private var selection: some View {
+        let direction = currentAction.direction
+        let showsSegment = direction.hasRadialMenuAngle && direction != .custom
+
+        return ZStack {
+            Rectangle()
+                .fill(Color.black)
+                .opacity(direction.shouldFillRadialMenu ? 1 : 0)
+
+            segment
+                .opacity(showsSegment ? 1 : 0)
+        }
+    }
+
+    private var segment: some View {
+        ZStack {
+            if isCircle {
+                DirectionSelectorCircleSegment(angle: angle, radialMenuSize: RadialMenuView.size)
+            } else {
+                DirectionSelectorSquareSegment(
+                    angle: angle,
+                    radialMenuCornerRadius: cornerRadius,
+                    radialMenuThickness: thickness
+                )
+            }
+        }
+    }
+
+    private var centerImage: some View {
+        ZStack {
+            if imageName != nil {
+                Image(nsImage: NSImage(named: imageName!) ?? NSImage())
+                    .renderingMode(showsWarning ? .original : .template)
+                    .resizable()
+                    .aspectRatio(contentMode: .fit)
+                    .frame(width: 22, height: 22)
+                    .foregroundColor(Color(LoopAccent.primary))
+            }
+        }
+    }
+
+    // Images built into AppKit, since SF Symbols need macOS 11
+    private var imageName: NSImage.Name? {
+        if showsWarning { return NSImage.cautionName }
+        switch currentAction.direction {
+        case .hide: return NSImage.quickLookTemplateName
+        case .minimize: return NSImage.exitFullScreenTemplateName
+        default: return nil
+        }
+    }
+
+    private func update(to action: WindowAction) {
+        let previousDirection = currentAction.direction
+        withAnimation(animationConfiguration.radialMenuSize) {
+            currentAction = action
+        }
+
+        guard let target = action.radialMenuAngle(window: window) else { return }
+        let difference = Angle(degrees: angle).angleDifference(to: target).degrees
+        let animate = previousDirection.hasRadialMenuAngle && abs(difference) < 179
+
+        withAnimation(animate ? animationConfiguration.radialMenuAngle : nil) {
+            angle += difference
+        }
+    }
+}
+
+/// The blurred ring behind the menu. NSVisualEffectView's maskImage is used instead of a SwiftUI mask,
+/// which doesn't reliably clip a behind-window blur on Catalina.
+struct RingEffectView: NSViewRepresentable {
+    let cornerRadius: CGFloat
+    let thickness: CGFloat
+
+    func makeNSView(context _: Context) -> NSVisualEffectView {
+        let view = NSVisualEffectView()
+        view.material = .hudWindow
+        view.blendingMode = .behindWindow
+        view.state = .active
+        view.maskImage = mask()
+        return view
+    }
+
+    func updateNSView(_ view: NSVisualEffectView, context _: Context) {
+        view.maskImage = mask()
+    }
+
+    private func mask() -> NSImage {
+        let radius = cornerRadius
+        let thickness = self.thickness
+        let size = NSSize(width: RadialMenuView.size, height: RadialMenuView.size)
+
+        return NSImage(size: size, flipped: false) { rect in
+            let innerRadius = max(radius - thickness, 0)
+            let path = NSBezierPath(roundedRect: rect, xRadius: radius, yRadius: radius)
+            path.append(NSBezierPath(
+                roundedRect: rect.insetBy(dx: thickness, dy: thickness),
+                xRadius: innerRadius,
+                yRadius: innerRadius
+            ))
+            path.windingRule = .evenOdd
+            NSColor.black.setFill()
+            path.fill()
+            return true
+        }
+    }
+}

@@ -1,2 +1,71 @@
-# LoopCE
-Loop Catalina Edition
+<img src="Resources/menubarIconx3.png" width="32" alt="">
+
+# LoopCE (Loop Catalina Edition)
+
+An unofficial port of [Loop](https://github.com/MrKai77/Loop), the window manager with a radial menu, to **macOS 10.15 Catalina**. The original needs macOS 13 or later.
+
+> **Status: early test version.** It was converted without access to a Mac, and has not yet been tested on Catalina.
+
+## How to use it
+
+Hold the trigger key (**fn** by default) and either move the cursor in the direction you want, or press a key:
+
+| Keys while holding the trigger | Result |
+|---|---|
+| ← → ↑ ↓ | Half of the screen. Press again for a third, then two thirds |
+| Two arrows together | A quarter |
+| Space | Maximize |
+| Return | Center |
+| Esc | Cancel |
+
+Let go of the trigger key to move the window. All of this can be changed in Settings.
+
+**No Apple keyboard?** Then fn usually doesn't work. Choose another trigger key under Settings → Keybinds, such as Right ⌘.
+
+## Install
+
+1. Download **LoopCE** from the latest green run under [Actions](../../actions) (you need to be signed in to GitHub), and unzip it until you have `LoopCE.app`.
+2. Move it to Applications. The first time, right-click it and choose **Open**, since it isn't notarized by Apple.
+3. Turn on LoopCE under System Preferences → Security & Privacy → Privacy → **Accessibility**. It starts working within a second.
+
+## Build it yourself on Catalina
+
+You need the Command Line Tools for Xcode 12.4 (`xcode-select --install`), not all of Xcode.
+
+```bash
+git clone https://github.com/Thermoptic/LoopCE.git
+cd LoopCE
+bash scripts/setup-signing.sh   # once; keeps the Accessibility permission between builds
+bash scripts/build.sh
+ditto build/LoopCE.app /Applications/LoopCE.app
+open /Applications/LoopCE.app
+```
+
+If the build fails, the lines with `error:` say why.
+
+## What is different from Loop
+
+Based on **Loop 1.2.0** (December 2024). Later versions rely more heavily on Swift and macOS features that Catalina lacks.
+
+**Kept:** radial menu, preview, keybinds, cycles, custom sizes, snapping, padding, undo, several screens, excluded apps, window animations.
+
+**Rewritten:**
+
+| Loop | LoopCE |
+|---|---|
+| Settings window built on Luminare (macOS 13) | New, plainer settings window |
+| `MenuBarExtra`, SwiftUI app | `NSStatusItem`, `NSApplication` |
+| `SMAppService` login item | LaunchAgent |
+| SF Symbols | Images built into AppKit, and key symbols as text |
+| Defaults package | Small built-in replacement |
+| Event taps left behind after each use | Removed after use, and restarted if macOS turns them off |
+
+Windows are always resized in the order size, position, size, as [Rectangle](https://github.com/rxhanson/Rectangle) does. No Rectangle code is included.
+
+**Left out:** automatic updates (they would install a version that can't run on Catalina), Stage Manager and macOS 15 tiling, wallpaper colors, alternative icons, import and export of keybinds, translations, and features added after 1.2.0 such as stashing and trackpad gestures.
+
+## License
+
+GNU GPL v3, see [LICENSE](LICENSE). Loop is made by [Kai Azim](https://github.com/MrKai77) and [contributors](https://github.com/MrKai77/Loop/graphs/contributors). The app icon and menu bar icon are from Loop. Changes for Catalina were made in December 2026.
+
+Please don't report problems with LoopCE to the original project.
