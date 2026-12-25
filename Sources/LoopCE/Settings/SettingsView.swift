@@ -258,7 +258,9 @@ struct AppearanceSettingsView: View {
                     SliderRow(title: "Thickness", value: $radialMenuThickness, range: 10 ... 34)
                     SliderRow(title: "Center dot radius", value: $radialMenuDotRadius, range: 2 ... 25)
                     RadialMenuView(window: nil, startingAction: WindowAction(.rightHalf), isExample: true)
-                        .padding(.leading, 200)
+                        // The glow may reach outside this without taking up room in the page
+                        .frame(width: 160, height: 160)
+                        .padding(.leading, 170)
                 }
             }
 

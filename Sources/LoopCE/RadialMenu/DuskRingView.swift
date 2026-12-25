@@ -28,7 +28,7 @@ struct DuskRingView: View {
     let thickness: CGFloat
 
     /// Room for the arcs, the glow and the shadows around the ring
-    static let canvasSize: CGFloat = 160
+    static let canvasSize: CGFloat = 240
 
     private var size: CGFloat { RadialMenuView.size }
     private var discSize: CGFloat { max(size - 2 * thickness, 0) }
