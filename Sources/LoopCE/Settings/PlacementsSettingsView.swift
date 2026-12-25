@@ -29,6 +29,8 @@ extension WindowAction {
 struct PlacementsSettingsView: View {
     @Default(.keybinds) private var keybinds
     @ObservedObject private var recorder = KeyRecorder.shared
+    @Default(.reservedArea) private var reservedArea
+    @Default(.keepWindowsOutOfReservedArea) private var keepWindowsOut
 
     private var placements: [WindowAction] {
         keybinds.filter { $0.direction == .custom }
@@ -49,6 +51,19 @@ struct PlacementsSettingsView: View {
                 Button("Add Placement") { self.add() }
             }
 
+            SettingsSection("Reserved area") {
+                HintText("Pixels along each edge that windows must not cover, like the menu bar. Counted from the free screen area, on every screen.")
+                HStack {
+                    reservedField("Top", \.top)
+                    reservedField("Bottom", \.bottom)
+                    reservedField("Left", \.left)
+                    reservedField("Right", \.right)
+                    Text("px").foregroundColor(.secondary)
+                }
+                Toggle("Also move other windows out of it", isOn: $keepWindowsOut)
+                HintText("Covers the green button and windows you move yourself. They are moved just after you let go.")
+            }
+
             SettingsSection("Radial menu directions") {
                 HintText("Choose what each direction does. Your placements are at the bottom of the menus.")
                 RadialSlotRow(title: "↖ Top left", key: .radialMenuTopLeft, placements: placements)
@@ -63,6 +78,20 @@ struct PlacementsSettingsView: View {
                     RadialSlotRow(title: "↘ Bottom right", key: .radialMenuBottomRight, placements: placements)
                 }
             }
+        }
+    }
+
+    private func reservedField(_ title: String, _ keyPath: WritableKeyPath<ReservedArea, CGFloat>) -> some View {
+        HStack(spacing: 4) {
+            Text(title)
+            NumberField(
+                value: Binding(
+                    get: { Double(self.reservedArea[keyPath: keyPath]) },
+                    set: { self.reservedArea[keyPath: keyPath] = CGFloat($0) }
+                ),
+                range: 0 ... 2000
+            )
+            .frame(width: 52)
         }
     }
 

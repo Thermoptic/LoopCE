@@ -12,6 +12,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     static let windowDragManager = WindowDragManager()
 
     private let menuBarController = MenuBarController()
+    private let reservedAreaKeeper = ReservedAreaKeeper()
     private var accessibilityTimer: Timer?
 
     func applicationDidFinishLaunching(_: Notification) {
@@ -73,6 +74,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
     private func startManagers() {
         AppDelegate.loopManager.start()
         AppDelegate.windowDragManager.addObservers()
+        reservedAreaKeeper.start()
         AccessibilityManager.shared.refresh()
         print("LoopCE is ready")
     }

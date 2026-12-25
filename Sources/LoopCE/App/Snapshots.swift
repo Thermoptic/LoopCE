@@ -57,6 +57,27 @@ enum Snapshots {
             exit(1)
         }
 
+        // Reserved strips: windows move or shrink out of them, and free edges are left alone
+        let free = CGRect(x: 0, y: 25, width: 1200, height: 900)
+        let strips = ReservedArea(top: 100, bottom: 0, left: 50, right: 0)
+        let kept: [(CGRect, CGRect)] = [
+            (free, CGRect(x: 50, y: 125, width: 1150, height: 800)),
+            (CGRect(x: 10, y: 30, width: 400, height: 300), CGRect(x: 50, y: 125, width: 400, height: 300)),
+            (CGRect(x: 900, y: 700, width: 600, height: 400), CGRect(x: 900, y: 700, width: 600, height: 400))
+        ]
+        for (window, frame) in kept {
+            let result = strips.frame(keepingOut: window, of: free)
+            guard result == frame else {
+                print("FAILED: reserved area moved \(window) to \(result), expected \(frame)")
+                exit(1)
+            }
+        }
+        let below = ReservedArea(top: 0, bottom: 80, left: 0, right: 40)
+        guard below.frame(keepingOut: free, of: free) == CGRect(x: 0, y: 25, width: 1160, height: 820) else {
+            print("FAILED: reserved area at the bottom and right is off")
+            exit(1)
+        }
+
         // Settings must survive being saved and read back
         let keybinds = Defaults[.keybinds]
         guard

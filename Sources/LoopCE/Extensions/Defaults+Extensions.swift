@@ -36,6 +36,8 @@ extension Defaults.Keys {
     static let restoreWindowFrameOnDrag = Key<Bool>("restoreWindowFrameOnDrag", default: false)
     static let enablePadding = Key<Bool>("enablePadding", default: false)
     static let padding = Key<PaddingModel>("padding", default: .zero)
+    static let reservedArea = Key<ReservedArea>("reservedArea", default: .zero)
+    static let keepWindowsOutOfReservedArea = Key<Bool>("keepWindowsOutOfReservedArea", default: true)
     static let useScreenWithCursor = Key<Bool>("useScreenWithCursor", default: true)
     static let moveCursorWithWindow = Key<Bool>("moveCursorWithWindow", default: false)
     static let resizeWindowUnderCursor = Key<Bool>("resizeWindowUnderCursor", default: false)

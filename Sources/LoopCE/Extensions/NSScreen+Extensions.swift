@@ -23,11 +23,17 @@ extension NSScreen {
         return screenWithMouse
     }
 
+    /// The part of the screen that windows may use: beside the menu bar, the Dock and the reserved strips.
     var safeScreenFrame: CGRect {
+        Defaults[.reservedArea].apply(on: menuFreeFrame)
+    }
+
+    /// Beside the menu bar and the Dock only
+    var menuFreeFrame: CGRect {
         guard
             let displayID = displayID
         else {
-            print("ERROR: Failed to get NSScreen.displayID in NSScreen.safeScreenFrame")
+            print("ERROR: Failed to get NSScreen.displayID in NSScreen.menuFreeFrame")
             return frame.flipY(screen: self)
         }
 

@@ -26,7 +26,11 @@ Let go of the trigger key to move the window. All of this can be changed in Sett
 
 Under Settings → Placements you can save exact positions and sizes, in pixels or percent. **Copy From Window…** fills in the numbers from a window that is already where you want it. Give a placement its own keys, or put it in one of the radial menu's directions.
 
-X and Y are measured from the top left corner of the free screen area, below the menu bar and beside the Dock. Pixel placements ignore the padding setting.
+### Reserved area
+
+Also under Settings → Placements: keep a number of pixels free at the top, bottom, left or right of the screen. LoopCE's own actions treat the rest as the whole screen. macOS can't be told about the reserved strip, so windows placed there in other ways (the green button, dragging) are moved out just afterwards.
+
+X and Y are measured from the top left corner of the free screen area, below the menu bar, beside the Dock and outside the reserved area. Pixel placements ignore the padding setting.
 
 ## Install
 
