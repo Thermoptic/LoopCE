@@ -106,7 +106,22 @@ struct WindowAction: Codable, Identifiable, Hashable, Equatable {
         direction.willAdjustSize || direction.willShrink || direction.willGrow || direction.willMove
     }
 
+    /// A saved placement with its own size and position in pixels. Padding never changes these numbers.
+    var isExactPlacement: Bool {
+        direction == .custom && positionMode == .coordinates && unit == .pixels
+    }
+
+    /// Radial menu slots keep a copy of a placement. This returns the version that is in the list now,
+    /// so that changing a placement also changes the radial menu.
+    var latestVersion: WindowAction {
+        guard direction == .custom else { return self }
+        return Defaults[.keybinds].first { $0.id == id && $0.direction == .custom } ?? self
+    }
+
     static func getAction(for keybind: Set<CGKeyCode>) -> WindowAction? {
+        // Actions without keys must not match when no keys are pressed
+        guard !keybind.isEmpty else { return nil }
+
         for item in Defaults[.keybinds] where item.keybind == keybind {
             return item
         }
@@ -139,7 +154,7 @@ struct WindowAction: Codable, Identifiable, Hashable, Equatable {
         var result: CGRect = .zero
 
         // Get padded bounds only if padding can be applied
-        if !disablePadding && Defaults[.enablePadding],
+        if !disablePadding && Defaults[.enablePadding] && !isExactPlacement,
            Defaults[.paddingMinimumScreenSize] == 0 || (screen?.diagonalSize ?? 0) > Defaults[.paddingMinimumScreenSize] {
             bounds = getPaddedBounds(bounds)
         }
@@ -159,7 +174,9 @@ struct WindowAction: Codable, Identifiable, Hashable, Equatable {
             }
 
             // Apply padding between windows
-            if direction != .undo, direction != .initialFrame {
+            if isExactPlacement {
+                result = result.pushInside(bounds)
+            } else if direction != .undo, direction != .initialFrame {
                 result = applyInnerPadding(result, bounds)
             }
 
@@ -289,7 +306,7 @@ private extension WindowAction {
         } else { // sizeMode would be custom
             switch unit {
             case .pixels:
-                if window == nil {
+                if window == nil, !isExactPlacement {
                     let mainScreen = NSScreen.main ?? NSScreen.screens[0]
                     result.size.width = (CGFloat(width ?? .zero) / mainScreen.frame.width) * bounds.width
                     result.size.height = (CGFloat(height ?? .zero) / mainScreen.frame.height) * bounds.height
@@ -312,7 +329,7 @@ private extension WindowAction {
         if let positionMode = positionMode, positionMode == .coordinates {
             switch unit {
             case .pixels:
-                if window == nil {
+                if window == nil, !isExactPlacement {
                     let mainScreen = NSScreen.main ?? NSScreen.screens[0]
                     result.origin.x = (CGFloat(xPoint ?? .zero) / mainScreen.frame.width) * bounds.width
                     result.origin.y = (CGFloat(yPoint ?? .zero) / mainScreen.frame.height) * bounds.height

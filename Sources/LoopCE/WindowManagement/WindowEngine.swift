@@ -77,7 +77,7 @@ enum WindowEngine {
             return
         }
 
-        let usePadding = Defaults[.enablePadding] && (Defaults[.paddingMinimumScreenSize] == 0 || screen.diagonalSize > Defaults[.paddingMinimumScreenSize])
+        let usePadding = !action.isExactPlacement && Defaults[.enablePadding] && (Defaults[.paddingMinimumScreenSize] == 0 || screen.diagonalSize > Defaults[.paddingMinimumScreenSize])
 
         // If the window is being moved via shortcuts (move right, move left etc.), then the bounds will be zero.
         // This is because the window *can* be moved off-screen in this case.

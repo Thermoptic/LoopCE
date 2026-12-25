@@ -4,7 +4,7 @@
 
 An unofficial port of [Loop](https://github.com/MrKai77/Loop), the window manager with a radial menu, to **macOS 10.15 Catalina**. The original needs macOS 13 or later.
 
-> **Status: early test version.** It was converted without access to a Mac, and has not yet been tested on Catalina.
+> **Status: early test version.** The basics work on macOS 11. It has not yet been tested on Catalina.
 
 ## How to use it
 
@@ -21,6 +21,12 @@ Hold the trigger key (**fn** by default) and either move the cursor in the direc
 Let go of the trigger key to move the window. All of this can be changed in Settings.
 
 **No Apple keyboard?** Then fn usually doesn't work. Choose another trigger key under Settings → Keybinds, such as Right ⌘.
+
+### Your own placements
+
+Under Settings → Placements you can save exact positions and sizes, in pixels or percent. **Copy From Window…** fills in the numbers from a window that is already where you want it. Give a placement its own keys, or put it in one of the radial menu's directions.
+
+X and Y are measured from the top left corner of the free screen area, below the menu bar and beside the Dock. Pixel placements ignore the padding setting.
 
 ## Install
 

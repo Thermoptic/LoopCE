@@ -13,7 +13,7 @@ enum Snapshots {
         checkFrames()
 
         let folder = URL(fileURLWithPath: directory, isDirectory: true)
-        let names = ["keybinds", "behavior", "appearance", "advanced", "about"]
+        let names = ["keybinds", "placements", "behavior", "appearance", "advanced", "about"]
         for (index, name) in names.enumerated() {
             draw(NSHostingView(rootView: SettingsView(tab: index)), size: NSSize(width: 680, height: 860), to: folder, name: name)
         }
@@ -40,6 +40,21 @@ enum Snapshots {
                 print("FAILED: \(direction) gave \(result), expected \(frame)")
                 exit(1)
             }
+        }
+
+        // Exact placements must not be changed by padding, and stay on the screen
+        let hadPadding = Defaults[.enablePadding]
+        Defaults[.enablePadding] = true
+        defer { Defaults[.enablePadding] = hadPadding }
+        let area = CGRect(x: 100, y: 25, width: 1200, height: 900)
+        let exact = WindowAction.placement(name: "Test", frame: CGRect(x: 40, y: 60, width: 801, height: 603))
+        let offScreen = WindowAction.placement(name: "Test", frame: CGRect(x: 1000, y: 60, width: 800, height: 600))
+        guard
+            exact.getFrame(window: nil, bounds: area) == CGRect(x: 140, y: 85, width: 801, height: 603),
+            offScreen.getFrame(window: nil, bounds: area) == CGRect(x: 500, y: 85, width: 800, height: 600)
+        else {
+            print("FAILED: exact placements are off")
+            exit(1)
         }
 
         // Settings must survive being saved and read back

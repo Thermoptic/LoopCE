@@ -123,23 +123,6 @@ struct DirectionPicker: NSViewRepresentable {
     let direction: Binding<WindowDirection>
     var allowsCustomActions = true
 
-    private var groups: [(String, [WindowDirection])] {
-        var groups: [(String, [WindowDirection])] = [
-            ("General", WindowDirection.general),
-            ("Halves", WindowDirection.halves),
-            ("Quarters", WindowDirection.quarters),
-            ("Horizontal Thirds", WindowDirection.horizontalThirds),
-            ("Vertical Thirds", WindowDirection.verticalThirds),
-            ("Screens", WindowDirection.screenSwitching),
-            ("Size", WindowDirection.sizeAdjustment),
-            ("Shrink", WindowDirection.shrink),
-            ("Grow", WindowDirection.grow),
-            ("Move", WindowDirection.move)
-        ]
-        groups.append(("More", allowsCustomActions ? WindowDirection.more : [.initialFrame, .undo]))
-        return groups
-    }
-
     func makeCoordinator() -> Coordinator {
         Coordinator(direction)
     }
@@ -152,18 +135,7 @@ struct DirectionPicker: NSViewRepresentable {
 
         let menu = NSMenu()
         menu.autoenablesItems = false
-        for (title, directions) in groups {
-            if menu.numberOfItems > 0 { menu.addItem(.separator()) }
-            let header = NSMenuItem(title: title, action: nil, keyEquivalent: "")
-            header.isEnabled = false
-            menu.addItem(header)
-            for direction in directions {
-                let item = NSMenuItem(title: direction.name, action: nil, keyEquivalent: "")
-                item.representedObject = direction.rawValue
-                item.indentationLevel = 1
-                menu.addItem(item)
-            }
-        }
+        DirectionMenu.addItems(to: menu, allowsCustomActions: allowsCustomActions)
         button.menu = menu
         select(in: button)
         return button
@@ -192,6 +164,111 @@ struct DirectionPicker: NSViewRepresentable {
             if let rawValue = sender.selectedItem?.representedObject as? String,
                let newDirection = WindowDirection(rawValue: rawValue) {
                 direction.wrappedValue = newDirection
+            }
+        }
+    }
+}
+
+/// The grouped list of actions that the pop-up menus share.
+enum DirectionMenu {
+    static func addItems(to menu: NSMenu, allowsCustomActions: Bool) {
+        let groups: [(String, [WindowDirection])] = [
+            ("General", WindowDirection.general),
+            ("Halves", WindowDirection.halves),
+            ("Quarters", WindowDirection.quarters),
+            ("Horizontal Thirds", WindowDirection.horizontalThirds),
+            ("Vertical Thirds", WindowDirection.verticalThirds),
+            ("Screens", WindowDirection.screenSwitching),
+            ("Size", WindowDirection.sizeAdjustment),
+            ("Shrink", WindowDirection.shrink),
+            ("Grow", WindowDirection.grow),
+            ("Move", WindowDirection.move),
+            ("More", allowsCustomActions ? WindowDirection.more : [.initialFrame, .undo])
+        ]
+        for (title, directions) in groups {
+            addHeader(title, to: menu)
+            for direction in directions {
+                addItem(direction.name, value: direction.rawValue, to: menu)
+            }
+        }
+    }
+
+    static func addHeader(_ title: String, to menu: NSMenu) {
+        if menu.numberOfItems > 0 { menu.addItem(.separator()) }
+        let header = NSMenuItem(title: title, action: nil, keyEquivalent: "")
+        header.isEnabled = false
+        menu.addItem(header)
+    }
+
+    static func addItem(_ title: String, value: String, to menu: NSMenu) {
+        let item = NSMenuItem(title: title, action: nil, keyEquivalent: "")
+        item.representedObject = value
+        item.indentationLevel = 1
+        menu.addItem(item)
+    }
+}
+
+/// A number the user can type exactly. It is saved while typing, and accepts both "," and "." as decimal sign.
+struct NumberField: NSViewRepresentable {
+    let value: Binding<Double>
+    let range: ClosedRange<Double>
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator(value, range)
+    }
+
+    func makeNSView(context: Context) -> NSTextField {
+        let field = NSTextField()
+        field.alignment = .right
+        field.delegate = context.coordinator
+        context.coordinator.show(value.wrappedValue, in: field)
+        return field
+    }
+
+    func updateNSView(_ field: NSTextField, context: Context) {
+        context.coordinator.value = value
+        context.coordinator.range = range
+        // Leave the text alone if the change came from typing in this field
+        if value.wrappedValue != context.coordinator.shownValue {
+            context.coordinator.show(value.wrappedValue, in: field)
+        }
+    }
+
+    static func format(_ number: Double) -> String {
+        number == number.rounded() ? String(Int(number)) : String(format: "%.2f", number)
+    }
+
+    class Coordinator: NSObject, NSTextFieldDelegate {
+        var value: Binding<Double>
+        var range: ClosedRange<Double>
+        private(set) var shownValue: Double?
+
+        init(_ value: Binding<Double>, _ range: ClosedRange<Double>) {
+            self.value = value
+            self.range = range
+        }
+
+        func show(_ number: Double, in field: NSTextField) {
+            shownValue = number
+            field.stringValue = NumberField.format(number)
+        }
+
+        func controlTextDidChange(_ notification: Notification) {
+            guard
+                let field = notification.object as? NSTextField,
+                let number = Double(field.stringValue.replacingOccurrences(of: ",", with: ".")),
+                range.contains(number)
+            else {
+                return
+            }
+            shownValue = number
+            value.wrappedValue = number
+        }
+
+        func controlTextDidEndEditing(_ notification: Notification) {
+            // Replaces anything that couldn't be used with the saved number
+            if let field = notification.object as? NSTextField {
+                show(value.wrappedValue, in: field)
             }
         }
     }

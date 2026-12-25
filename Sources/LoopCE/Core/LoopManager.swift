@@ -14,6 +14,9 @@ class LoopManager: ObservableObject {
     static var sidesToAdjust: Edge.Set?
     static var lastTargetFrame: CGRect = .zero
 
+    /// Where the cursor points in the radial menu. Placements have no direction of their own to show there.
+    static var mouseSlotAngle: Double?
+
     private let keybindMonitor = KeybindMonitor.shared
 
     private let radialMenuController = RadialMenuController()
@@ -55,6 +58,7 @@ class LoopManager: ObservableObject {
 
         Notification.Name.updateBackendDirection.onReceive { notification in
             if let action = notification.userInfo?["action"] as? WindowAction {
+                LoopManager.mouseSlotAngle = nil
                 self.changeAction(action)
             }
         }
@@ -188,6 +192,7 @@ private extension LoopManager {
         isLoopActive = false
         LoopManager.sidesToAdjust = nil
         LoopManager.lastTargetFrame = .zero
+        LoopManager.mouseSlotAngle = nil
     }
 
     func openWindows() {
@@ -508,8 +513,11 @@ private extension LoopManager {
 
         // If mouse over 50 points away, select half or quarter positions
         if distanceToMouse > pow(50 - Defaults[.radialMenuThickness], 2) {
-            switch Int((angleToMouse.normalized().degrees + 22.5) / 45) {
-            case 0, 8: resizeDirection = Defaults[.radialMenuRight]
+            let slot = Int((angleToMouse.normalized().degrees + 22.5) / 45) % 8
+            LoopManager.mouseSlotAngle = Double(slot) * 45
+
+            switch slot {
+            case 0: resizeDirection = Defaults[.radialMenuRight]
             case 1: resizeDirection = Defaults[.radialMenuBottomRight]
             case 2: resizeDirection = Defaults[.radialMenuBottom]
             case 3: resizeDirection = Defaults[.radialMenuBottomLeft]
@@ -521,7 +529,10 @@ private extension LoopManager {
             }
         } else if distanceToMouse > pow(noActionDistance, 2) {
             resizeDirection = Defaults[.radialMenuCenter]
+            LoopManager.mouseSlotAngle = nil
         }
+
+        resizeDirection = resizeDirection.latestVersion
 
         changeAction(resizeDirection, canAdvanceCycle: false)
 

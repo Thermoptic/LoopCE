@@ -29,10 +29,11 @@ struct SettingsView: View {
 
             TabView(selection: $tab) {
                 KeybindsSettingsView().tabItem { Text("Keybinds") }.tag(0)
-                BehaviorSettingsView().tabItem { Text("Behavior") }.tag(1)
-                AppearanceSettingsView().tabItem { Text("Appearance") }.tag(2)
-                AdvancedSettingsView().tabItem { Text("Advanced") }.tag(3)
-                AboutSettingsView().tabItem { Text("About") }.tag(4)
+                PlacementsSettingsView().tabItem { Text("Placements") }.tag(1)
+                BehaviorSettingsView().tabItem { Text("Behavior") }.tag(2)
+                AppearanceSettingsView().tabItem { Text("Appearance") }.tag(3)
+                AdvancedSettingsView().tabItem { Text("Advanced") }.tag(4)
+                AboutSettingsView().tabItem { Text("About") }.tag(5)
             }
             .padding(12)
         }

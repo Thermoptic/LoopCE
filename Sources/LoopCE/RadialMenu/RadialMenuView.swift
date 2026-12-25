@@ -13,6 +13,7 @@ struct RadialMenuView: View {
 
     @State private var currentAction: WindowAction
     @State private var angle: Double
+    @State private var showsSegment: Bool
 
     private let window: Window?
     private let showsWarning: Bool
@@ -26,7 +27,9 @@ struct RadialMenuView: View {
         self.window = window
         self.showsWarning = window == nil && !isExample
         self._currentAction = State(initialValue: startingAction)
-        self._angle = State(initialValue: startingAction.radialMenuAngle(window: window)?.degrees ?? 0)
+        let startingAngle = startingAction.radialMenuAngle(window: window)
+        self._angle = State(initialValue: startingAngle?.degrees ?? 0)
+        self._showsSegment = State(initialValue: startingAngle != nil)
     }
 
     private var isCircle: Bool {
@@ -79,7 +82,6 @@ struct RadialMenuView: View {
 
     private var selection: some View {
         let direction = currentAction.direction
-        let showsSegment = direction.hasRadialMenuAngle && direction != .custom
 
         return ZStack {
             Rectangle()
@@ -129,14 +131,20 @@ struct RadialMenuView: View {
     }
 
     private func update(to action: WindowAction) {
-        let previousDirection = currentAction.direction
-        withAnimation(animationConfiguration.radialMenuSize) {
-            currentAction = action
+        let wasShown = showsSegment
+        var target = action.radialMenuAngle(window: window)
+        if target == nil, action.direction == .custom, let slotAngle = LoopManager.mouseSlotAngle {
+            target = Angle(degrees: slotAngle)
         }
 
-        guard let target = action.radialMenuAngle(window: window) else { return }
-        let difference = Angle(degrees: angle).angleDifference(to: target).degrees
-        let animate = previousDirection.hasRadialMenuAngle && abs(difference) < 179
+        withAnimation(animationConfiguration.radialMenuSize) {
+            currentAction = action
+            showsSegment = target != nil
+        }
+
+        guard let newAngle = target else { return }
+        let difference = Angle(degrees: angle).angleDifference(to: newAngle).degrees
+        let animate = wasShown && abs(difference) < 179
 
         withAnimation(animate ? animationConfiguration.radialMenuAngle : nil) {
             angle += difference

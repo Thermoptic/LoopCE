@@ -59,14 +59,14 @@ struct KeybindsSettingsView: View {
         return VStack(alignment: .leading, spacing: 6) {
             HStack {
                 RecorderButton(id: action.id, keys: action.keybind) { keys in
-                    self.setKeybind(keys, for: action)
+                    WindowAction.setKeybind(keys, forID: action.id)
                 }
                 .frame(width: 150, alignment: .leading)
 
                 DirectionPicker(direction: directionBinding(for: action))
                     .frame(width: 190)
 
-                Text(action.direction == .cycle ? action.getName() : "")
+                Text(isEditable ? action.getName() : "")
                     .foregroundColor(.secondary)
                     .lineLimit(1)
 
@@ -138,14 +138,6 @@ struct KeybindsSettingsView: View {
                 }
             }
         )
-    }
-
-    private func setKeybind(_ keys: Set<CGKeyCode>, for action: WindowAction) -> String? {
-        if let conflict = keybinds.first(where: { $0.keybind == keys && $0.id != action.id }) {
-            return "Those keys are already used by \(conflict.getName())."
-        }
-        update(action.id) { $0.keybind = keys }
-        return nil
     }
 
     private func setTrigger(_ keys: Set<CGKeyCode>) -> String? {
@@ -259,77 +251,16 @@ struct CycleEditor: View {
     }
 }
 
-struct CustomActionEditor: View {
-    let action: Binding<WindowAction>
-
-    private static let anchorNames: [(CustomWindowActionAnchor, String)] = [
-        (.topLeft, "Top Left"), (.top, "Top"), (.topRight, "Top Right"),
-        (.left, "Left"), (.center, "Center"), (.macOSCenter, "macOS Center"), (.right, "Right"),
-        (.bottomLeft, "Bottom Left"), (.bottom, "Bottom"), (.bottomRight, "Bottom Right")
-    ]
-
-    private var unit: CustomWindowActionUnit {
-        action.wrappedValue.unit ?? .percentage
-    }
-
-    private var limit: CGFloat {
-        unit == .percentage ? 100 : 4000
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            TextField("Name", text: Binding(
-                get: { self.action.wrappedValue.name ?? "" },
-                set: { self.action.wrappedValue.name = $0 }
-            ))
-            .frame(width: 190)
-
-            Picker("Unit", selection: Binding(
-                get: { self.unit },
-                set: { self.setUnit($0) }
-            )) {
-                ForEach(CustomWindowActionUnit.allCases) { Text($0.suffix).tag($0) }
-            }
-            .frame(width: 190)
-
-            Picker("Position", selection: Binding(
-                get: { self.action.wrappedValue.anchor ?? .center },
-                set: {
-                    self.action.wrappedValue.anchor = $0
-                    self.action.wrappedValue.positionMode = .generic
-                }
-            )) {
-                ForEach(CustomActionEditor.anchorNames, id: \.0) { Text($0.1).tag($0.0) }
-            }
-            .frame(width: 190)
-
-            sizeField("Width", \.width)
-            sizeField("Height", \.height)
+extension WindowAction {
+    /// - Returns: an error message if the keys are taken
+    static func setKeybind(_ keys: Set<CGKeyCode>, forID id: UUID) -> String? {
+        var keybinds = Defaults[.keybinds]
+        if let conflict = keybinds.first(where: { $0.keybind == keys && $0.id != id }) {
+            return "Those keys are already used by \(conflict.getName())."
         }
-    }
-
-    private func sizeField(_ title: String, _ keyPath: WritableKeyPath<WindowAction, Double?>) -> some View {
-        HStack {
-            Text(title).frame(width: 60, alignment: .leading)
-            TextField("", text: Binding(
-                get: { String(Int(self.action.wrappedValue[keyPath: keyPath] ?? 0)) },
-                set: { text in
-                    guard let number = Double(text) else { return }
-                    self.action.wrappedValue[keyPath: keyPath] = min(max(number, 1), Double(self.limit))
-                    self.action.wrappedValue.sizeMode = .custom
-                }
-            ))
-            .frame(width: 70)
-            Text(unit.suffix).foregroundColor(.secondary)
-        }
-    }
-
-    private func setUnit(_ newUnit: CustomWindowActionUnit) {
-        guard newUnit != unit else { return }
-        var changed = action.wrappedValue
-        changed.unit = newUnit
-        changed.width = newUnit == .percentage ? 80 : 1000
-        changed.height = newUnit == .percentage ? 80 : 700
-        action.wrappedValue = changed
+        guard let index = keybinds.firstIndex(where: { $0.id == id }) else { return nil }
+        keybinds[index].keybind = keys
+        Defaults[.keybinds] = keybinds
+        return nil
     }
 }
