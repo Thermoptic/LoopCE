@@ -186,7 +186,8 @@ struct RadialMenuView: View {
     private func update(to action: WindowAction) {
         let wasShown = showsSegment
         var target = action.radialMenuAngle(window: window)
-        if target == nil, action.direction == .custom, let slotAngle = LoopManager.mouseSlotAngle {
+        // Minimize, hide and others have no place on the screen, so the ring shows where the cursor is instead
+        if target == nil, action.direction != .noAction, let slotAngle = LoopManager.mouseSlotAngle {
             target = Angle(degrees: slotAngle)
         }
 
