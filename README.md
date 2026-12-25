@@ -1,4 +1,6 @@
-<img src="Resources/menubarIconx3.png" width="32" alt="">
+<p align="center">
+  <img src="Resources/logo.png" width="360" alt="LoopCE logo: an orange ring">
+</p>
 
 # LoopCE (Loop Catalina Edition)
 
