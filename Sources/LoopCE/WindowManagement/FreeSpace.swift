@@ -12,36 +12,56 @@ enum FreeSpace {
 
     /// The largest free rectangle inside `bounds`, or nil if there is none worth using.
     static func largest(in bounds: CGRect, avoiding windows: [CGRect]) -> CGRect? {
-        let blocked = windows
-            .map { $0.intersection(bounds) }
-            .filter { !$0.isNull && $0.width > 0 && $0.height > 0 }
-            // A window that covers nearly everything is a background, not a neighbor
-            .filter { $0.width * $0.height < bounds.width * bounds.height * 0.9 }
+        // Written as plain loops with stated types: Swift 5.4 can't work out the types in longer chains
 
-        var edges: Set<CGFloat> = [bounds.minX, bounds.maxX]
-        for window in blocked {
-            edges.insert(window.minX)
-            edges.insert(window.maxX)
+        // A window that covers nearly everything is a background, not a neighbor
+        let backgroundArea: CGFloat = bounds.width * bounds.height * CGFloat(0.9)
+
+        var blocked: [CGRect] = []
+        var edges: [CGFloat] = [bounds.minX, bounds.maxX]
+        for window in windows {
+            let part: CGRect = window.intersection(bounds)
+            if part.isNull || part.width <= 0 || part.height <= 0 { continue }
+            let area: CGFloat = part.width * part.height
+            if area >= backgroundArea { continue }
+
+            blocked.append(part)
+            edges.append(part.minX)
+            edges.append(part.maxX)
         }
-        let columns = edges.sorted()
+        let columns: [CGFloat] = Set<CGFloat>(edges).sorted()
+
+        // From the top down, so that the gaps can be walked through in order
+        blocked.sort { (first: CGRect, second: CGRect) -> Bool in
+            first.minY < second.minY
+        }
 
         var best: CGRect?
         var bestArea: CGFloat = 0
         let end = CGRect(x: bounds.minX, y: bounds.maxY, width: 0, height: 0)
 
         // Between every pair of vertical edges, look for the tallest gap
-        for (index, left) in columns.enumerated() {
-            for right in columns.dropFirst(index + 1) where right - left >= smallestSize.width {
-                let inColumn = blocked
-                    .filter { $0.minX < right && $0.maxX > left }
-                    .sorted { $0.minY < $1.minY }
+        for leftIndex in 0 ..< columns.count {
+            for rightIndex in (leftIndex + 1) ..< columns.count {
+                let left: CGFloat = columns[leftIndex]
+                let right: CGFloat = columns[rightIndex]
+                let width: CGFloat = right - left
+                if width < smallestSize.width { continue }
 
-                var top = bounds.minY
-                for window in inColumn + [end] {
-                    let height = window.minY - top
-                    let area = (right - left) * height
-                    if height >= smallestSize.height, area > bestArea {
-                        best = CGRect(x: left, y: top, width: right - left, height: height)
+                var inColumn: [CGRect] = []
+                for window in blocked {
+                    if window.minX >= right { continue }
+                    if window.maxX <= left { continue }
+                    inColumn.append(window)
+                }
+                inColumn.append(end)
+
+                var top: CGFloat = bounds.minY
+                for window in inColumn {
+                    let height: CGFloat = window.minY - top
+                    let area: CGFloat = width * height
+                    if height >= smallestSize.height && area > bestArea {
+                        best = CGRect(x: left, y: top, width: width, height: height)
                         bestArea = area
                     }
                     top = max(top, window.maxY)
