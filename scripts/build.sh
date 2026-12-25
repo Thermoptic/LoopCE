@@ -74,7 +74,14 @@ if [[ -z "$IDENTITY" ]]; then
   IDENTITY="$(security find-identity -p codesigning 2>/dev/null \
     | awk -v name="\"$CERT_NAME\"" 'index($0, name) { print $2; exit }' || true)"
 fi
-codesign --force --sign "${IDENTITY:--}" --identifier com.thermoptic.LoopCE "$APP"
+if [[ -n "$IDENTITY" ]] && ! codesign --force --sign "$IDENTITY" --identifier com.thermoptic.LoopCE "$APP"; then
+  echo "WARNING: macOS didn't let codesign use the certificate, so the app is ad-hoc signed instead."
+  echo "WARNING: run  bash scripts/setup-signing.sh  again to fix that."
+  IDENTITY=""
+fi
+if [[ -z "$IDENTITY" ]]; then
+  codesign --force --sign - --identifier com.thermoptic.LoopCE "$APP"
+fi
 codesign --verify --strict "$APP"
 
 echo "Done: $APP"
