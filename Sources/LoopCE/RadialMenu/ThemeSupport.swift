@@ -13,6 +13,10 @@ enum Theme: Int, Codable, CaseIterable, Identifiable {
     case dusk = 1
     case porcelain = 2
     case ember = 3
+    case mint = 4
+    case sunset = 5
+    case tangerine = 6
+    case frost = 7
 
     var id: Int { rawValue }
 
@@ -22,6 +26,10 @@ enum Theme: Int, Codable, CaseIterable, Identifiable {
         case .dusk: return "Dusk"
         case .porcelain: return "Porcelain"
         case .ember: return "Ember"
+        case .mint: return "Mint"
+        case .sunset: return "Sunset"
+        case .tangerine: return "Tangerine"
+        case .frost: return "Frost"
         }
     }
 
@@ -32,6 +40,10 @@ enum Theme: Int, Codable, CaseIterable, Identifiable {
         case .dusk: return ThemeColor.make(0.45, 0.84, 0.98)
         case .porcelain: return ThemeColor.make(0.36, 0.72, 0.72)
         case .ember: return ThemeColor.make(0.97, 0.77, 0.25)
+        case .mint: return ThemeColor.make(0.68, 0.83, 0.78)
+        case .sunset: return ThemeColor.make(0.95, 0.64, 0.50)
+        case .tangerine: return ThemeColor.make(0.95, 0.57, 0.27)
+        case .frost: return ThemeColor.make(0.94, 0.955, 0.96)
         }
     }
 
@@ -41,6 +53,10 @@ enum Theme: Int, Codable, CaseIterable, Identifiable {
         case .dusk: return ThemeColor.make(0.91, 0.44, 0.25)
         case .porcelain: return ThemeColor.make(0.93, 0.52, 0.42)
         case .ember: return ThemeColor.make(0.90, 0.30, 0.24)
+        case .mint: return ThemeColor.make(0.35, 0.64, 0.55)
+        case .sunset: return ThemeColor.make(0.91, 0.28, 0.60)
+        case .tangerine: return ThemeColor.make(0.84, 0.33, 0.17)
+        case .frost: return ThemeColor.make(0.62, 0.70, 0.73)
         }
     }
 
@@ -51,6 +67,10 @@ enum Theme: Int, Codable, CaseIterable, Identifiable {
         case .dusk: return ThemeColor.make(0.47, 0.20, 0.30).withAlphaComponent(0.22)
         case .porcelain: return NSColor.white.withAlphaComponent(0.20)
         case .ember: return ThemeColor.make(0.17, 0.18, 0.21).withAlphaComponent(0.40)
+        case .mint: return ThemeColor.make(0.68, 0.83, 0.78).withAlphaComponent(0.20)
+        case .sunset: return ThemeColor.make(0.93, 0.45, 0.52).withAlphaComponent(0.22)
+        case .tangerine: return ThemeColor.make(0.95, 0.55, 0.25).withAlphaComponent(0.18)
+        case .frost: return NSColor.white.withAlphaComponent(0.25)
         }
     }
 
@@ -61,6 +81,10 @@ enum Theme: Int, Codable, CaseIterable, Identifiable {
         case .dusk: return DuskColors.blue
         case .porcelain: return Color(red: 0.93, green: 0.52, blue: 0.42)
         case .ember: return Color(red: 0.95, green: 0.55, blue: 0.22)
+        case .mint: return Color(red: 0.16, green: 0.42, blue: 0.33)
+        case .sunset: return Color.white
+        case .tangerine: return Color(red: 0.90, green: 0.43, blue: 0.20)
+        case .frost: return Color(red: 0.36, green: 0.40, blue: 0.42)
         }
     }
 }

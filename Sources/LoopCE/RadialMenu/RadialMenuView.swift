@@ -120,6 +120,25 @@ struct RadialMenuView: View {
             if theme == .ember {
                 EmberRingView(aim: aim, embraces: embraces, thickness: thickness)
             }
+            moreRings(for: theme)
+        }
+    }
+
+    // In two parts, since one long list takes older compilers very long to work out
+    private func moreRings(for theme: Theme) -> some View {
+        ZStack {
+            if theme == .mint {
+                MintRingView(aim: aim, embraces: embraces, thickness: thickness)
+            }
+            if theme == .sunset {
+                SunsetRingView(aim: aim, embraces: embraces, thickness: thickness)
+            }
+            if theme == .tangerine {
+                TangerineRingView(aim: aim, embraces: embraces, thickness: thickness)
+            }
+            if theme == .frost {
+                FrostRingView(aim: aim, embraces: embraces, thickness: thickness)
+            }
         }
     }
 
