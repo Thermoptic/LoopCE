@@ -84,7 +84,7 @@ struct KeybindsSettingsView: View {
 
             if isEditable && expandedID == action.id {
                 editor(for: action)
-                    .padding(.leading, 158)
+                    .padding(.leading, 20)
                     .padding(.bottom, 8)
             }
         }

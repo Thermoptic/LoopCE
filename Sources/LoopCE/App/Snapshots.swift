@@ -15,7 +15,7 @@ enum Snapshots {
         let folder = URL(fileURLWithPath: directory, isDirectory: true)
         let names = ["keybinds", "placements", "behavior", "appearance", "advanced", "about"]
         for (index, name) in names.enumerated() {
-            draw(NSHostingView(rootView: SettingsView(tab: index)), size: NSSize(width: 680, height: 860), to: folder, name: name)
+            draw(NSHostingView(rootView: SettingsView(tab: index)), size: NSSize(width: 800, height: 860), to: folder, name: name)
         }
 
         let radial = RadialMenuView(window: nil, startingAction: WindowAction(.topRightQuarter), isExample: true)

@@ -7,6 +7,23 @@
 
 import SwiftUI
 
+/// A page of the settings window, as listed in the sidebar
+private struct SettingsTab: Identifiable {
+    let id: Int
+    let title: String
+    let symbol: String
+    let color: Color
+
+    static let all = [
+        SettingsTab(id: 0, title: "Keybinds", symbol: "⌘", color: Color(red: 0.25, green: 0.52, blue: 0.96)),
+        SettingsTab(id: 1, title: "Placements", symbol: "▦", color: Color(red: 0.20, green: 0.68, blue: 0.52)),
+        SettingsTab(id: 2, title: "Behavior", symbol: "✦", color: Color(red: 0.95, green: 0.55, blue: 0.22)),
+        SettingsTab(id: 3, title: "Appearance", symbol: "◐", color: Color(red: 0.66, green: 0.38, blue: 0.86)),
+        SettingsTab(id: 4, title: "Advanced", symbol: "≡", color: Color(red: 0.48, green: 0.51, blue: 0.56)),
+        SettingsTab(id: 5, title: "About", symbol: "i", color: Color(red: 0.90, green: 0.33, blue: 0.45))
+    ]
+}
+
 struct SettingsView: View {
     @State private var tab: Int
     @ObservedObject private var accessibility = AccessibilityManager.shared
@@ -16,7 +33,65 @@ struct SettingsView: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
+        HStack(spacing: 0) {
+            sidebar
+            Divider()
+            detail
+        }
+        .frame(minWidth: 760, maxWidth: .infinity, minHeight: 480, maxHeight: .infinity)
+        .background(Color(NSColor.windowBackgroundColor))
+    }
+
+    private var sidebar: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            ForEach(SettingsTab.all) { item in
+                self.sidebarButton(item)
+            }
+            Spacer()
+            Text("LoopCE \(Bundle.main.appVersion ?? "dev")")
+                .font(.caption)
+                .foregroundColor(.secondary)
+                .padding(.leading, 8)
+        }
+        .padding(10)
+        .frame(width: 176)
+    }
+
+    private func sidebarButton(_ item: SettingsTab) -> some View {
+        let isSelected = item.id == tab
+
+        return Button(action: {
+            KeyRecorder.shared.cancel()
+            self.tab = item.id
+        }, label: {
+            HStack(spacing: 9) {
+                ZStack {
+                    RoundedRectangle(cornerRadius: 6).fill(item.color)
+                    Text(item.symbol)
+                        .font(.system(size: 13, weight: .bold))
+                        .foregroundColor(.white)
+                }
+                .frame(width: 22, height: 22)
+
+                Text(item.title)
+                    .foregroundColor(isSelected ? .white : .primary)
+                Spacer()
+            }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 5)
+            .background(RoundedRectangle(cornerRadius: 7).fill(isSelected ? Color.accentColor : Color.clear))
+            .contentShape(Rectangle())
+        })
+        .buttonStyle(PlainButtonStyle())
+    }
+
+    private var detail: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text(SettingsTab.all[tab].title)
+                .font(.system(size: 22, weight: .bold))
+                .padding(.top, 18)
+                .padding(.horizontal, 24)
+
             if !accessibility.isTrusted {
                 HStack {
                     Text("LoopCE needs the Accessibility permission to move windows.")
@@ -24,20 +99,25 @@ struct SettingsView: View {
                     Button("Open System Preferences") { AccessibilityManager.openSystemPreferences() }
                 }
                 .padding(12)
-                .background(Color.orange.opacity(0.25))
+                .background(RoundedRectangle(cornerRadius: 10).fill(Color.orange.opacity(0.25)))
+                .padding(.horizontal, 24)
             }
 
-            TabView(selection: $tab) {
-                KeybindsSettingsView().tabItem { Text("Keybinds") }.tag(0)
-                PlacementsSettingsView().tabItem { Text("Placements") }.tag(1)
-                BehaviorSettingsView().tabItem { Text("Behavior") }.tag(2)
-                AppearanceSettingsView().tabItem { Text("Appearance") }.tag(3)
-                AdvancedSettingsView().tabItem { Text("Advanced") }.tag(4)
-                AboutSettingsView().tabItem { Text("About") }.tag(5)
-            }
-            .padding(12)
+            page
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
-        .frame(minWidth: 620, maxWidth: .infinity, minHeight: 420, maxHeight: .infinity)
+        .toggleStyle(SwitchRowStyle())
+    }
+
+    private var page: some View {
+        ZStack {
+            if tab == 0 { KeybindsSettingsView() }
+            if tab == 1 { PlacementsSettingsView() }
+            if tab == 2 { BehaviorSettingsView() }
+            if tab == 3 { AppearanceSettingsView() }
+            if tab == 4 { AdvancedSettingsView() }
+            if tab == 5 { AboutSettingsView() }
+        }
     }
 }
 
@@ -96,7 +176,7 @@ struct BehaviorSettingsView: View {
                 Toggle("Leave a gap around windows", isOn: $enablePadding)
                 if enablePadding {
                     SliderRow(title: "All at once", value: allPadding, range: 0 ... 100)
-                    Divider().frame(width: 440)
+                    Divider()
                     SliderRow(title: "Between windows", value: $padding.window, range: 0 ... 100)
                     SliderRow(title: "Top", value: $padding.top, range: 0 ... 200)
                     SliderRow(title: "Bottom", value: $padding.bottom, range: 0 ... 200)

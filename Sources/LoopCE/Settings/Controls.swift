@@ -19,12 +19,14 @@ struct SettingsPage<Content: View>: View {
             VStack(alignment: .leading, spacing: 18) {
                 content
             }
-            .padding(20)
+            .padding(.horizontal, 24)
+            .padding(.bottom, 24)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 }
 
+/// A heading with its settings on a rounded card
 struct SettingsSection<Content: View>: View {
     private let title: String
     private let content: Content
@@ -35,12 +37,40 @@ struct SettingsSection<Content: View>: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(title).font(.headline)
-            VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 7) {
+            Text(title.uppercased())
+                .font(.system(size: 11, weight: .semibold))
+                .foregroundColor(.secondary)
+                .padding(.leading, 4)
+
+            VStack(alignment: .leading, spacing: 11) {
                 content
             }
-            .padding(.leading, 12)
+            .padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            // The shadow is on the background only: it misbehaves on AppKit controls
+            .background(
+                RoundedRectangle(cornerRadius: 10)
+                    .fill(Color(NSColor.controlBackgroundColor))
+                    .shadow(color: Color.black.opacity(0.08), radius: 3, x: 0, y: 1)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 10)
+                    .stroke(Color.primary.opacity(0.07), lineWidth: 1)
+            )
+        }
+    }
+}
+
+/// Every toggle as a row with its name to the left and a switch to the right
+struct SwitchRowStyle: ToggleStyle {
+    func makeBody(configuration: ToggleStyleConfiguration) -> some View {
+        HStack {
+            configuration.label
+            Spacer(minLength: 12)
+            Toggle("", isOn: configuration.$isOn)
+                .toggleStyle(SwitchToggleStyle())
+                .labelsHidden()
         }
     }
 }
@@ -54,6 +84,7 @@ struct SliderRow: View {
     var body: some View {
         HStack {
             Text(title).frame(width: 150, alignment: .leading)
+            Spacer(minLength: 0)
             // Rounded here, because a stepped Slider draws tick marks on macOS
             Slider(
                 value: Binding(get: { self.value.wrappedValue }, set: { self.value.wrappedValue = $0.rounded() }),
