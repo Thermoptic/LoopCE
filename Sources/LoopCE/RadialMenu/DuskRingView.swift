@@ -41,6 +41,8 @@ struct DuskRingView: View {
     let angle: Double
     let showsSegment: Bool
     let fills: Bool
+    let centerChosen: Bool
+    let isExample: Bool
     let thickness: CGFloat
 
     /// Room for the arcs, the glow and the shadows around the ring
@@ -85,13 +87,17 @@ struct DuskRingView: View {
             arc(from: 0, to: 0.49, color: Color.white.opacity(0.4))
                 .rotationEffect(.degrees(-88))
 
-            arc(from: 0.255, to: 0.455, color: DuskColors.orange)
-                .shadow(color: DuskColors.apricot.opacity(0.9), radius: 5)
-
-            arc(from: 0, to: 0.322, color: DuskColors.blue)
-                .rotationEffect(.degrees(-28))
-                .shadow(color: DuskColors.blue.opacity(0.9), radius: 5)
+            DuskArcsView(aim: aim, embraces: embraces)
         }
+    }
+
+    /// Where the arcs point. The picture in Settings has nothing to aim at, and shows them circling.
+    private var aim: Double? {
+        !isExample && showsSegment && !fills ? angle : nil
+    }
+
+    private var embraces: Bool {
+        !isExample && (fills || centerChosen)
     }
 
     private func arc(from start: CGFloat, to end: CGFloat, color: Color) -> some View {

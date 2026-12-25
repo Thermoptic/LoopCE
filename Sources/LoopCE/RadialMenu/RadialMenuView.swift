@@ -18,6 +18,7 @@ struct RadialMenuView: View {
 
     private let window: Window?
     private let showsWarning: Bool
+    private let isExample: Bool
 
     @Default(.radialMenuCornerRadius) private var cornerRadius
     @Default(.radialMenuThickness) private var thickness
@@ -28,6 +29,7 @@ struct RadialMenuView: View {
     /// - Parameter isExample: a still picture for the settings window
     init(window: Window?, startingAction: WindowAction = WindowAction(.noAction), isExample: Bool = false) {
         self.window = window
+        self.isExample = isExample
         self.showsWarning = window == nil && !isExample
         self._currentAction = State(initialValue: startingAction)
         let startingAngle = startingAction.radialMenuAngle(window: window)
@@ -57,6 +59,8 @@ struct RadialMenuView: View {
                     angle: angle,
                     showsSegment: showsSegment,
                     fills: currentAction.direction.shouldFillRadialMenu,
+                    centerChosen: showsCenterDot,
+                    isExample: isExample,
                     thickness: thickness
                 )
             } else {
