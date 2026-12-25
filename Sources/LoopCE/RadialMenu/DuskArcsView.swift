@@ -66,6 +66,12 @@ struct DuskArcsView: View {
     private static let frameTime: Double = 1.0 / 60.0
     private static let frames = Timer.publish(every: frameTime, on: .main, in: .common).autoconnect()
 
+    // Written out, because the generated one would be private
+    init(aim: Double?, embraces: Bool) {
+        self.aim = aim
+        self.embraces = embraces
+    }
+
     var body: some View {
         ZStack {
             arc(at: motion.orange, length: motion.orangeLength, color: DuskColors.orange)
