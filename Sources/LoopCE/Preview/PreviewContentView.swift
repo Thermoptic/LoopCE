@@ -34,6 +34,23 @@ class PreviewContentView: NSView {
         borderView.wantsLayer = true
         borderView.layer?.addSublayer(gradientLayer)
         addSubview(borderView)
+
+        if Defaults[.theme] == .dusk {
+            // A faint wash of plum over the blur, and a glow around the border
+            effectView.wantsLayer = true
+            let wash = NSView()
+            wash.wantsLayer = true
+            wash.layer?.backgroundColor = NSColor(srgbRed: 0.47, green: 0.20, blue: 0.30, alpha: 0.22).cgColor
+            wash.autoresizingMask = [.width, .height]
+            wash.frame = effectView.bounds
+            effectView.addSubview(wash)
+
+            borderView.layer?.shadowColor = DuskColors.previewBlue.cgColor
+            borderView.layer?.shadowOpacity = 0.9
+            borderView.layer?.shadowRadius = 8
+            borderView.layer?.shadowOffset = .zero
+            borderView.layer?.masksToBounds = false
+        }
     }
 
     @available(*, unavailable)

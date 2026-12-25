@@ -12,6 +12,8 @@ extension Defaults.Keys {
     // App
     static let showDockIcon = Key<Bool>("showDockIcon", default: false)
 
+    static let theme = Key<Theme>("theme", default: .standard)
+
     // Accent Color
     static let useSystemAccentColor = Key<Bool>("useSystemAccentColor", default: true)
     static let customAccentColor = Key<StoredColor>("customAccentColor", default: StoredColor(red: 0.2, green: 0.5, blue: 1))

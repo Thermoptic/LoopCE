@@ -29,10 +29,12 @@ struct StoredColor: Codable, Equatable {
 
 enum LoopAccent {
     static var primary: NSColor {
-        Defaults[.useSystemAccentColor] ? NSColor.controlAccentColor : Defaults[.customAccentColor].nsColor
+        if Defaults[.theme] == .dusk { return DuskColors.previewBlue }
+        return Defaults[.useSystemAccentColor] ? NSColor.controlAccentColor : Defaults[.customAccentColor].nsColor
     }
 
     static var secondary: NSColor {
+        if Defaults[.theme] == .dusk { return DuskColors.previewOrange }
         guard Defaults[.useGradient] else { return primary }
         if Defaults[.useSystemAccentColor] {
             return NSColor.controlAccentColor.blended(withFraction: 0.5, of: .black) ?? NSColor.controlAccentColor

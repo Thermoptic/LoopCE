@@ -16,7 +16,7 @@ class RadialMenuController {
             return
         }
 
-        let size = RadialMenuView.size
+        let size = RadialMenuView.canvasSize
         let panel = NSPanel(
             contentRect: NSRect(x: position.x - size / 2, y: position.y - size / 2, width: size, height: size),
             styleMask: [.borderless, .nonactivatingPanel],

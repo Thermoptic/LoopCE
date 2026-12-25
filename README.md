@@ -30,6 +30,10 @@ Under Settings → Placements you can save exact positions and sizes, in pixels 
 
 Also under Settings → Placements: keep a number of pixels free at the top, bottom, left or right of the screen. LoopCE's own actions treat the rest as the whole screen. macOS can't be told about the reserved strip, so windows placed there in other ways (the green button, dragging) are moved out just afterwards.
 
+### Themes
+
+Settings → Appearance → **Themes**: the standard look, or **Dusk**, a smoky plum ring around a light disc with orange and blue glow.
+
 ### Free space and settings file
 
 Settings → Behavior → **Maximize only fills the free space** makes Maximize use the largest area that no other window covers. Settings → Advanced has **Export…** and **Import…** for all settings, keybinds and placements.

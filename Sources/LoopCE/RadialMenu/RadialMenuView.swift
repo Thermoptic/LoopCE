@@ -22,6 +22,7 @@ struct RadialMenuView: View {
     @Default(.radialMenuCornerRadius) private var cornerRadius
     @Default(.radialMenuThickness) private var thickness
     @Default(.radialMenuDotRadius) private var dotRadius
+    @Default(.theme) private var theme
     @Default(.animationConfiguration) private var animationConfiguration
 
     /// - Parameter isExample: a still picture for the settings window
@@ -44,7 +45,57 @@ struct RadialMenuView: View {
         isCircle ? RadialMenuView.size / 2 : cornerRadius
     }
 
+    /// The size of the whole drawing, which the Dusk theme needs more of than the ring itself
+    static var canvasSize: CGFloat {
+        Defaults[.theme] == .dusk ? DuskRingView.canvasSize : size
+    }
+
     var body: some View {
+        ZStack {
+            if theme == .dusk {
+                DuskRingView(
+                    angle: angle,
+                    showsSegment: showsSegment,
+                    fills: currentAction.direction.shouldFillRadialMenu,
+                    thickness: thickness
+                )
+            } else {
+                standardRing
+            }
+
+            if showsCenterDot {
+                Circle()
+                    .fill(theme == .dusk ? DuskColors.blue : Color.blue)
+                    .frame(width: dotSize, height: dotSize)
+                    .shadow(color: theme == .dusk ? DuskColors.blue : Color.clear, radius: 5)
+            }
+
+            centerImage
+        }
+        .frame(width: RadialMenuView.size, height: RadialMenuView.size)
+        .scaleEffect(currentAction.direction == .maximize ? 0.85 : 1)
+        .frame(
+            width: theme == .dusk ? DuskRingView.canvasSize : RadialMenuView.size,
+            height: theme == .dusk ? DuskRingView.canvasSize : RadialMenuView.size
+        )
+        .onReceive(NotificationCenter.default.publisher(for: .radialMenuCenterChanged)) { _ in
+            if self.isLive {
+                self.showsCenterDot = LoopManager.mouseInCenter
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .updateUIDirection)) { notification in
+            if self.isLive, let action = notification.userInfo?["action"] as? WindowAction {
+                self.update(to: action)
+            }
+        }
+    }
+
+    /// The dot never covers the ring
+    private var dotSize: CGFloat {
+        2 * min(dotRadius, max(RadialMenuView.size / 2 - thickness, 0))
+    }
+
+    private var standardRing: some View {
         ZStack {
             RingEffectView(cornerRadius: outerRadius, thickness: thickness)
 
@@ -62,32 +113,7 @@ struct RadialMenuView: View {
             RoundedRectangle(cornerRadius: max(outerRadius - thickness, 0))
                 .strokeBorder(Color.primary.opacity(0.15), lineWidth: 1)
                 .padding(thickness - 1)
-
-            if showsCenterDot {
-                Circle()
-                    .fill(Color.blue)
-                    .frame(width: dotSize, height: dotSize)
-            }
-
-            centerImage
         }
-        .frame(width: RadialMenuView.size, height: RadialMenuView.size)
-        .scaleEffect(currentAction.direction == .maximize ? 0.85 : 1)
-        .onReceive(NotificationCenter.default.publisher(for: .radialMenuCenterChanged)) { _ in
-            if self.isLive {
-                self.showsCenterDot = LoopManager.mouseInCenter
-            }
-        }
-        .onReceive(NotificationCenter.default.publisher(for: .updateUIDirection)) { notification in
-            if self.isLive, let action = notification.userInfo?["action"] as? WindowAction {
-                self.update(to: action)
-            }
-        }
-    }
-
-    /// The dot never covers the ring
-    private var dotSize: CGFloat {
-        2 * min(dotRadius, max(RadialMenuView.size / 2 - thickness, 0))
     }
 
     private var isLive: Bool {

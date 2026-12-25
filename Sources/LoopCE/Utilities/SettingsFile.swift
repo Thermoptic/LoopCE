@@ -13,7 +13,7 @@ enum SettingsFile {
 
     /// Everything that goes in the file. A new setting has to be added here too.
     private static let keys: [Defaults.Keys] = [
-        Defaults.Keys.showDockIcon, Defaults.Keys.hideMenuBarIcon,
+        Defaults.Keys.theme, Defaults.Keys.showDockIcon, Defaults.Keys.hideMenuBarIcon,
         Defaults.Keys.useSystemAccentColor, Defaults.Keys.customAccentColor,
         Defaults.Keys.useGradient, Defaults.Keys.gradientColor,
         Defaults.Keys.radialMenuVisibility, Defaults.Keys.radialMenuCornerRadius,

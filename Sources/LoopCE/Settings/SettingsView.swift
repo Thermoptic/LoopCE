@@ -129,6 +129,7 @@ extension BehaviorSettingsView {
 }
 
 struct AppearanceSettingsView: View {
+    @Default(.theme) private var theme
     @Default(.useSystemAccentColor) private var useSystemAccentColor
     @Default(.customAccentColor) private var customAccentColor
     @Default(.useGradient) private var useGradient
@@ -144,15 +145,28 @@ struct AppearanceSettingsView: View {
 
     var body: some View {
         SettingsPage {
-            SettingsSection("Accent color") {
-                Toggle("Use the system accent color", isOn: $useSystemAccentColor)
-                Toggle("Gradient", isOn: $useGradient)
-                if !useSystemAccentColor {
-                    HStack {
-                        Text("Colors")
-                        ColorWell(color: $customAccentColor).frame(width: 44, height: 24)
-                        if useGradient {
-                            ColorWell(color: $gradientColor).frame(width: 44, height: 24)
+            SettingsSection("Themes") {
+                Picker("Theme", selection: $theme) {
+                    ForEach(Theme.allCases) { Text($0.name).tag($0) }
+                }
+                .pickerStyle(SegmentedPickerStyle())
+                .frame(width: 260)
+                if theme != .standard {
+                    HintText("The theme sets its own colors and a round menu.")
+                }
+            }
+
+            if theme == .standard {
+                SettingsSection("Accent color") {
+                    Toggle("Use the system accent color", isOn: $useSystemAccentColor)
+                    Toggle("Gradient", isOn: $useGradient)
+                    if !useSystemAccentColor {
+                        HStack {
+                            Text("Colors")
+                            ColorWell(color: $customAccentColor).frame(width: 44, height: 24)
+                            if useGradient {
+                                ColorWell(color: $gradientColor).frame(width: 44, height: 24)
+                            }
                         }
                     }
                 }
@@ -161,7 +175,9 @@ struct AppearanceSettingsView: View {
             SettingsSection("Radial menu") {
                 Toggle("Show the radial menu", isOn: $radialMenuVisibility)
                 if radialMenuVisibility {
-                    SliderRow(title: "Corner radius", value: $radialMenuCornerRadius, range: 30 ... 50)
+                    if theme == .standard {
+                        SliderRow(title: "Corner radius", value: $radialMenuCornerRadius, range: 30 ... 50)
+                    }
                     SliderRow(title: "Thickness", value: $radialMenuThickness, range: 10 ... 34)
                     SliderRow(title: "Center dot radius", value: $radialMenuDotRadius, range: 2 ... 25)
                     RadialMenuView(window: nil, startingAction: WindowAction(.rightHalf), isExample: true)
