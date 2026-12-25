@@ -92,6 +92,8 @@ struct BehaviorSettingsView: View {
             SettingsSection("Padding") {
                 Toggle("Leave a gap around windows", isOn: $enablePadding)
                 if enablePadding {
+                    SliderRow(title: "All at once", value: allPadding, range: 0 ... 100)
+                    Divider().frame(width: 440)
                     SliderRow(title: "Between windows", value: $padding.window, range: 0 ... 100)
                     SliderRow(title: "Top", value: $padding.top, range: 0 ... 200)
                     SliderRow(title: "Bottom", value: $padding.bottom, range: 0 ... 200)
@@ -103,6 +105,26 @@ struct BehaviorSettingsView: View {
     }
 }
 
+extension BehaviorSettingsView {
+    /// One slider for all the padding values. It shows the top one when they differ.
+    private var allPadding: Binding<CGFloat> {
+        let current = $padding
+        return Binding(
+            get: { current.wrappedValue.top },
+            set: { value in
+                var changed = current.wrappedValue
+                guard value != changed.top else { return }
+                changed.window = value
+                changed.top = value
+                changed.bottom = value
+                changed.left = value
+                changed.right = value
+                current.wrappedValue = changed
+            }
+        )
+    }
+}
+
 struct AppearanceSettingsView: View {
     @Default(.useSystemAccentColor) private var useSystemAccentColor
     @Default(.customAccentColor) private var customAccentColor
@@ -111,6 +133,7 @@ struct AppearanceSettingsView: View {
     @Default(.radialMenuVisibility) private var radialMenuVisibility
     @Default(.radialMenuCornerRadius) private var radialMenuCornerRadius
     @Default(.radialMenuThickness) private var radialMenuThickness
+    @Default(.radialMenuDotRadius) private var radialMenuDotRadius
     @Default(.previewVisibility) private var previewVisibility
     @Default(.previewPadding) private var previewPadding
     @Default(.previewCornerRadius) private var previewCornerRadius
@@ -137,6 +160,7 @@ struct AppearanceSettingsView: View {
                 if radialMenuVisibility {
                     SliderRow(title: "Corner radius", value: $radialMenuCornerRadius, range: 30 ... 50)
                     SliderRow(title: "Thickness", value: $radialMenuThickness, range: 10 ... 34)
+                    SliderRow(title: "Center dot radius", value: $radialMenuDotRadius, range: 2 ... 25)
                     RadialMenuView(window: nil, startingAction: WindowAction(.rightHalf), isExample: true)
                         .padding(.leading, 200)
                 }

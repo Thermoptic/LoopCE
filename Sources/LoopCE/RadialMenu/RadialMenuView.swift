@@ -21,6 +21,7 @@ struct RadialMenuView: View {
 
     @Default(.radialMenuCornerRadius) private var cornerRadius
     @Default(.radialMenuThickness) private var thickness
+    @Default(.radialMenuDotRadius) private var dotRadius
     @Default(.animationConfiguration) private var animationConfiguration
 
     /// - Parameter isExample: a still picture for the settings window
@@ -31,7 +32,7 @@ struct RadialMenuView: View {
         let startingAngle = startingAction.radialMenuAngle(window: window)
         self._angle = State(initialValue: startingAngle?.degrees ?? 0)
         self._showsSegment = State(initialValue: startingAngle != nil)
-        self._showsCenterDot = State(initialValue: !isExample && LoopManager.mouseInCenter)
+        self._showsCenterDot = State(initialValue: isExample || LoopManager.mouseInCenter)
     }
 
     private var isCircle: Bool {
@@ -65,7 +66,7 @@ struct RadialMenuView: View {
             if showsCenterDot {
                 Circle()
                     .fill(Color.blue)
-                    .frame(width: 16, height: 16)
+                    .frame(width: dotSize, height: dotSize)
             }
 
             centerImage
@@ -82,6 +83,11 @@ struct RadialMenuView: View {
                 self.update(to: action)
             }
         }
+    }
+
+    /// The dot never covers the ring
+    private var dotSize: CGFloat {
+        2 * min(dotRadius, max(RadialMenuView.size / 2 - thickness, 0))
     }
 
     private var isLive: Bool {

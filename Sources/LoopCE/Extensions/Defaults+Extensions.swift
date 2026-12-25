@@ -23,6 +23,8 @@ extension Defaults.Keys {
     static let radialMenuCornerRadius = Key<CGFloat>("radialMenuCornerRadius", default: 50)
     static let radialMenuThickness = Key<CGFloat>("radialMenuThickness", default: 22)
 
+    static let radialMenuDotRadius = Key<CGFloat>("radialMenuDotRadius", default: 8)
+
     // Preview
     static let previewVisibility = Key<Bool>("previewVisibility", default: true)
     static let previewPadding = Key<CGFloat>("previewPadding", default: 10)
