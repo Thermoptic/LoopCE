@@ -26,32 +26,24 @@ private struct ArcMotion {
         let ease: Double = 1 - exp(-seconds * 12)
 
         if let aim = aim {
-            blue += ArcMotion.turn(from: blue, to: aim) * ease
-            orange += ArcMotion.turn(from: orange, to: aim + 180) * ease
+            blue += ThemeAnimation.turn(from: blue, to: aim) * ease
+            orange += ThemeAnimation.turn(from: orange, to: aim + 180) * ease
             blueLength += (90 - blueLength) * ease
             orangeLength += (45 - orangeLength) * ease
         } else if embraces {
             // One breath every 1.6 seconds
             let breath: Double = sin(time * 2 * Double.pi / 1.6) * 8
-            blue += ArcMotion.turn(from: blue, to: 0) * ease
-            orange += ArcMotion.turn(from: orange, to: 180) * ease
+            blue += ThemeAnimation.turn(from: blue, to: 0) * ease
+            orange += ThemeAnimation.turn(from: orange, to: 180) * ease
             blueLength += (150 + breath - blueLength) * ease
             orangeLength += (150 + breath - orangeLength) * ease
         } else {
             // One lap every 8 seconds
             blue += 45 * seconds
-            orange += ArcMotion.turn(from: orange, to: blue + 180) * ease
+            orange += ThemeAnimation.turn(from: orange, to: blue + 180) * ease
             blueLength += (80 - blueLength) * ease
             orangeLength += (80 - orangeLength) * ease
         }
-    }
-
-    /// The shortest way around, between -180 and 180 degrees
-    private static func turn(from: Double, to: Double) -> Double {
-        let difference: Double = (to - from).truncatingRemainder(dividingBy: 360)
-        if difference > 180 { return difference - 360 }
-        if difference < -180 { return difference + 360 }
-        return difference
     }
 }
 

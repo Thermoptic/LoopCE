@@ -32,7 +32,7 @@ Also under Settings → Placements: keep a number of pixels free at the top, bot
 
 ### Themes
 
-Settings → Appearance → **Themes**: the standard look, or **Dusk**, a smoky plum ring around a light disc with orange and blue glow.
+Settings → Appearance → **Themes**: the standard look, **Dusk** (a smoky plum ring around a light disc with orange and blue arcs), **Porcelain** (a white disc with a thin colored arc and a knob) or **Ember** (a charcoal plate with a glowing yellow to red ring). The arcs move with what is chosen.
 
 ### Free space and settings file
 

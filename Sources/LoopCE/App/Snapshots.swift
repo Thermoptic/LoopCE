@@ -21,10 +21,13 @@ enum Snapshots {
         let radial = RadialMenuView(window: nil, startingAction: WindowAction(.topRightQuarter), isExample: true)
         draw(NSHostingView(rootView: radial), size: NSSize(width: 100, height: 100), to: folder, name: "radial")
         let theme = Defaults[.theme]
-        Defaults[.theme] = .dusk
-        let dusk = RadialMenuView(window: nil, startingAction: WindowAction(.topRightQuarter), isExample: true)
-        let canvas = DuskRingView.canvasSize
-        draw(NSHostingView(rootView: dusk), size: NSSize(width: canvas, height: canvas), to: folder, name: "radial-dusk")
+        for themed in Theme.allCases where themed != .standard {
+            Defaults[.theme] = themed
+            let menu = RadialMenuView(window: nil, startingAction: WindowAction(.topRightQuarter), isExample: true)
+            let canvas = DuskRingView.canvasSize
+            let name = "radial-\(themed.name.lowercased())"
+            draw(NSHostingView(rootView: menu), size: NSSize(width: canvas, height: canvas), to: folder, name: name)
+        }
         Defaults[.theme] = theme
 
         draw(PreviewContentView(), size: NSSize(width: 400, height: 300), to: folder, name: "preview")

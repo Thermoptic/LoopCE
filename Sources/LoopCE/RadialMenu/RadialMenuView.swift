@@ -47,41 +47,27 @@ struct RadialMenuView: View {
         isCircle ? RadialMenuView.size / 2 : cornerRadius
     }
 
-    /// The size of the whole drawing, which the Dusk theme needs more of than the ring itself
+    /// The size of the whole drawing. The themes need room around the ring for glow and shadows.
     static var canvasSize: CGFloat {
-        Defaults[.theme] == .dusk ? DuskRingView.canvasSize : size
+        Defaults[.theme] == .standard ? size : DuskRingView.canvasSize
     }
 
     var body: some View {
         ZStack {
-            if theme == .dusk {
-                DuskRingView(
-                    angle: angle,
-                    showsSegment: showsSegment,
-                    fills: currentAction.direction.shouldFillRadialMenu,
-                    centerChosen: showsCenterDot,
-                    isExample: isExample,
-                    thickness: thickness
-                )
-            } else {
-                standardRing
-            }
+            themedRing(for: theme)
 
             if showsCenterDot {
                 Circle()
-                    .fill(theme == .dusk ? DuskColors.blue : Color.blue)
+                    .fill(theme.dotColor)
                     .frame(width: dotSize, height: dotSize)
-                    .shadow(color: theme == .dusk ? DuskColors.blue : Color.clear, radius: 5)
+                    .shadow(color: theme == .standard ? Color.clear : theme.dotColor, radius: 5)
             }
 
             centerImage
         }
         .frame(width: RadialMenuView.size, height: RadialMenuView.size)
         .scaleEffect(currentAction.direction == .maximize ? 0.85 : 1)
-        .frame(
-            width: theme == .dusk ? DuskRingView.canvasSize : RadialMenuView.size,
-            height: theme == .dusk ? DuskRingView.canvasSize : RadialMenuView.size
-        )
+        .frame(width: canvas, height: canvas)
         .onReceive(NotificationCenter.default.publisher(for: .radialMenuCenterChanged)) { _ in
             if self.isLive {
                 self.showsCenterDot = LoopManager.mouseInCenter
@@ -97,6 +83,44 @@ struct RadialMenuView: View {
     /// The dot never covers the ring
     private var dotSize: CGFloat {
         2 * min(dotRadius, max(RadialMenuView.size / 2 - thickness, 0))
+    }
+
+    private var canvas: CGFloat {
+        theme == .standard ? RadialMenuView.size : DuskRingView.canvasSize
+    }
+
+    /// Where a themed ring points. The picture in Settings has nothing to aim at.
+    private var aim: Double? {
+        if isExample || !showsSegment || currentAction.direction.shouldFillRadialMenu { return nil }
+        return angle
+    }
+
+    private var embraces: Bool {
+        !isExample && (currentAction.direction.shouldFillRadialMenu || showsCenterDot)
+    }
+
+    private func themedRing(for theme: Theme) -> some View {
+        ZStack {
+            if theme == .standard {
+                standardRing
+            }
+            if theme == .dusk {
+                DuskRingView(
+                    angle: angle,
+                    showsSegment: showsSegment,
+                    fills: currentAction.direction.shouldFillRadialMenu,
+                    centerChosen: showsCenterDot,
+                    isExample: isExample,
+                    thickness: thickness
+                )
+            }
+            if theme == .porcelain {
+                PorcelainRingView(aim: aim, embraces: embraces, thickness: thickness)
+            }
+            if theme == .ember {
+                EmberRingView(aim: aim, embraces: embraces, thickness: thickness)
+            }
+        }
     }
 
     private var standardRing: some View {

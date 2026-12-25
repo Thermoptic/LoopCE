@@ -150,7 +150,7 @@ struct AppearanceSettingsView: View {
                     ForEach(Theme.allCases) { Text($0.name).tag($0) }
                 }
                 .pickerStyle(SegmentedPickerStyle())
-                .frame(width: 260)
+                .frame(width: 360)
                 if theme != .standard {
                     HintText("The theme sets its own colors and a round menu.")
                 }

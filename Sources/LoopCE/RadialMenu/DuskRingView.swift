@@ -8,20 +8,6 @@
 
 import SwiftUI
 
-enum Theme: Int, Codable, CaseIterable, Identifiable {
-    case standard = 0
-    case dusk = 1
-
-    var id: Int { rawValue }
-
-    var name: String {
-        switch self {
-        case .standard: return "Standard"
-        case .dusk: return "Dusk"
-        }
-    }
-}
-
 enum DuskColors {
     static let blue = Color(red: 0.45, green: 0.84, blue: 0.98)
     static let violet = Color(red: 0.44, green: 0.45, blue: 0.68)
@@ -31,10 +17,6 @@ enum DuskColors {
     static let plum = Color(red: 0.47, green: 0.20, blue: 0.30)
     static let paper = Color(red: 0.96, green: 0.96, blue: 0.97)
     static let mist = Color(red: 0.87, green: 0.88, blue: 0.92)
-
-    // The same blue and orange for AppKit, used by the preview window
-    static let previewBlue = NSColor(srgbRed: 0.45, green: 0.84, blue: 0.98, alpha: 1)
-    static let previewOrange = NSColor(srgbRed: 0.91, green: 0.44, blue: 0.25, alpha: 1)
 }
 
 struct DuskRingView: View {

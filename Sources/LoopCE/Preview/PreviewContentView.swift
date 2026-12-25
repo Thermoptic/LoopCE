@@ -35,12 +35,12 @@ class PreviewContentView: NSView {
         borderView.layer?.addSublayer(gradientLayer)
         addSubview(borderView)
 
-        if Defaults[.theme] == .dusk {
-            // A faint wash of plum over the blur, and a glow around the border
+        if Defaults[.theme] != .standard {
+            // A faint wash of the theme's color over the blur, and a glow around the border
             effectView.wantsLayer = true
             let wash = NSView()
             wash.wantsLayer = true
-            wash.layer?.backgroundColor = NSColor(srgbRed: 0.47, green: 0.20, blue: 0.30, alpha: 0.22).cgColor
+            wash.layer?.backgroundColor = Defaults[.theme].previewWash.cgColor
             wash.layer?.cornerRadius = Defaults[.previewCornerRadius]
             wash.autoresizingMask = [.width, .height]
             wash.frame = effectView.bounds
@@ -48,7 +48,7 @@ class PreviewContentView: NSView {
 
             // Set on the view, since AppKit overwrites a shadow set on its layer
             let glow = NSShadow()
-            glow.shadowColor = DuskColors.previewBlue.withAlphaComponent(0.9)
+            glow.shadowColor = Defaults[.theme].secondary.withAlphaComponent(0.9)
             glow.shadowBlurRadius = 10
             glow.shadowOffset = .zero
             borderView.shadow = glow
