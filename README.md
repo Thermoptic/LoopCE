@@ -2,9 +2,39 @@
 
 # LoopCE (Loop Catalina Edition)
 
-An unofficial port of [Loop](https://github.com/MrKai77/Loop), the window manager with a radial menu, to **macOS 10.15 Catalina**. The original needs macOS 13 or later.
+So you want [Rectangle](https://github.com/rxhanson/Rectangle), but with more features? Good news: there is [Loop](https://github.com/MrKai77/Loop), with a radial menu and everything.
 
-> **Status: early test version.** The basics work on macOS 11. It has not yet been tested on Catalina.
+But wait. You're on **Catalina**? Ouch. Loop wants macOS 13 or later.
+
+Don't worry, I fixed it. Here you go: **LoopCE**, an unofficial port of Loop to macOS 10.15, with a few extra toys that wandered in along the way.
+
+> **Status: early version.** Developed and tried on macOS 11. It has not yet been tested on Catalina itself, which we admit is a bit funny for a Catalina Edition.
+
+## New in LoopCE
+
+Things that Loop 1.2.0, which this is based on, doesn't have:
+
+**Placements** (Settings → Placements)
+- Save exact positions and sizes, in pixels or percent, and give them their own keys or a direction in the radial menu.
+- **Copy From Window…** takes the numbers from a window that is already where you want it.
+- Choose what each direction of the radial menu does.
+
+**Reserved area** (Settings → Placements)
+- Keep a strip free at the top, bottom, left or right, like a menu bar of your own.
+- Windows that get there some other way (the green button, dragging) are moved out just afterwards.
+
+**Themes** (Settings → Appearance)
+- Standard, **Dusk**, **Porcelain**, **Ember**, **Mint**, **Sunset**, **Tangerine** and **Frost**.
+- Each theme animates in its own way, depending on what you are aiming at. Completely unnecessary. Highly recommended.
+
+**Radial menu**
+- The whole hole in the middle now chooses the center, and a dot shows that you have it.
+- Adjustable size of that dot.
+
+**Everyday things**
+- **All at once** slider for all the padding values.
+- Option to let Maximize fill only the space that no other window covers.
+- Export and import of settings, keybinds and placements, rewritten for Catalina.
 
 ## How to use it
 
@@ -22,27 +52,11 @@ Let go of the trigger key to move the window. All of this can be changed in Sett
 
 **No Apple keyboard?** Then fn usually doesn't work. Choose another trigger key under Settings → Keybinds, such as Right ⌘.
 
-### Your own placements
-
-Under Settings → Placements you can save exact positions and sizes, in pixels or percent. **Copy From Window…** fills in the numbers from a window that is already where you want it. Give a placement its own keys, or put it in one of the radial menu's directions.
-
-### Reserved area
-
-Also under Settings → Placements: keep a number of pixels free at the top, bottom, left or right of the screen. LoopCE's own actions treat the rest as the whole screen. macOS can't be told about the reserved strip, so windows placed there in other ways (the green button, dragging) are moved out just afterwards.
-
-### Themes
-
-Settings → Appearance → **Themes**: the standard look, **Dusk** (a smoky plum ring around a light disc with orange and blue arcs), **Porcelain** (a white disc with a thin colored arc and a knob) or **Ember** (a charcoal plate with a glowing yellow to red ring). Also **Mint**, **Sunset**, **Tangerine** and **Frost**. Each moves in its own way with what is chosen.
-
-### Free space and settings file
-
-Settings → Behavior → **Maximize only fills the free space** makes Maximize use the largest area that no other window covers. Settings → Advanced has **Export…** and **Import…** for all settings, keybinds and placements.
-
-X and Y are measured from the top left corner of the free screen area, below the menu bar, beside the Dock and outside the reserved area. Pixel placements ignore the padding setting.
+X and Y of a placement are measured from the top left corner of the free screen area: below the menu bar, beside the Dock and outside the reserved area. Pixel placements ignore the padding setting.
 
 ## Install
 
-1. Download **LoopCE** from the latest green run under [Actions](../../actions) (you need to be signed in to GitHub), and unzip it until you have `LoopCE.app`.
+1. Download the zip from [Releases](../../releases) and unzip it. It is built for Intel Macs.
 2. Move it to Applications. The first time, right-click it and choose **Open**, since it isn't notarized by Apple.
 3. Turn on LoopCE under System Preferences → Security & Privacy → Privacy → **Accessibility**. It starts working within a second.
 
