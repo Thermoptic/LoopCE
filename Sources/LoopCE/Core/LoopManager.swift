@@ -17,6 +17,18 @@ class LoopManager: ObservableObject {
     /// Where the cursor points in the radial menu. Placements have no direction of their own to show there.
     static var mouseSlotAngle: Double?
 
+    /// The cursor has chosen the center of the radial menu, which the menu shows with a dot
+    static var mouseInCenter = false {
+        didSet {
+            if mouseInCenter != oldValue {
+                NotificationCenter.default.post(name: .radialMenuCenterChanged, object: nil)
+            }
+        }
+    }
+
+    /// Until the cursor has moved this far, a resting or bumped mouse chooses nothing
+    private var cursorHasMoved = false
+
     private let keybindMonitor = KeybindMonitor.shared
 
     private let radialMenuController = RadialMenuController()
@@ -59,6 +71,7 @@ class LoopManager: ObservableObject {
         Notification.Name.updateBackendDirection.onReceive { notification in
             if let action = notification.userInfo?["action"] as? WindowAction {
                 LoopManager.mouseSlotAngle = nil
+                LoopManager.mouseInCenter = false
                 self.changeAction(action)
             }
         }
@@ -122,6 +135,8 @@ private extension LoopManager {
         currentAction = .init(.noAction)
         parentCycleAction = nil
         initialMousePosition = NSEvent.mouseLocation
+        cursorHasMoved = false
+        LoopManager.mouseInCenter = false
         screenToResizeOn = (Defaults[.useScreenWithCursor] ? NSScreen.screenWithMouse : NSScreen.main) ?? NSScreen.screens.first
         keybindMonitor.start()
 
@@ -193,6 +208,7 @@ private extension LoopManager {
         LoopManager.sidesToAdjust = nil
         LoopManager.lastTargetFrame = .zero
         LoopManager.mouseSlotAngle = nil
+        LoopManager.mouseInCenter = false
     }
 
     func openWindows() {
@@ -509,10 +525,19 @@ private extension LoopManager {
         angleToMouse = mouseAngle
         distanceToMouse = mouseDistance
 
+        // The hole in the ring is the center. It is never smaller than the distance needed to start choosing.
+        let centerRadius = max(50 - Defaults[.radialMenuThickness], 14)
+
+        if distanceToMouse > pow(noActionDistance, 2) {
+            cursorHasMoved = true
+        }
+        guard cursorHasMoved else { return nil }
+
         var resizeDirection: WindowAction = .init(.noAction)
 
-        // If mouse over 50 points away, select half or quarter positions
-        if distanceToMouse > pow(50 - Defaults[.radialMenuThickness], 2) {
+        // Outside the hole, select half or quarter positions
+        if distanceToMouse > pow(centerRadius, 2) {
+            LoopManager.mouseInCenter = false
             let slot = Int((angleToMouse.normalized().degrees + 22.5) / 45) % 8
             LoopManager.mouseSlotAngle = Double(slot) * 45
 
@@ -527,9 +552,10 @@ private extension LoopManager {
             case 7: resizeDirection = Defaults[.radialMenuTopRight]
             default: break
             }
-        } else if distanceToMouse > pow(noActionDistance, 2) {
+        } else {
             resizeDirection = Defaults[.radialMenuCenter]
             LoopManager.mouseSlotAngle = nil
+            LoopManager.mouseInCenter = true
         }
 
         resizeDirection = resizeDirection.latestVersion

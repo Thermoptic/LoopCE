@@ -14,6 +14,7 @@ struct RadialMenuView: View {
     @State private var currentAction: WindowAction
     @State private var angle: Double
     @State private var showsSegment: Bool
+    @State private var showsCenterDot: Bool
 
     private let window: Window?
     private let showsWarning: Bool
@@ -30,6 +31,7 @@ struct RadialMenuView: View {
         let startingAngle = startingAction.radialMenuAngle(window: window)
         self._angle = State(initialValue: startingAngle?.degrees ?? 0)
         self._showsSegment = State(initialValue: startingAngle != nil)
+        self._showsCenterDot = State(initialValue: !isExample && LoopManager.mouseInCenter)
     }
 
     private var isCircle: Bool {
@@ -60,10 +62,21 @@ struct RadialMenuView: View {
                 .strokeBorder(Color.primary.opacity(0.15), lineWidth: 1)
                 .padding(thickness - 1)
 
+            if showsCenterDot {
+                Circle()
+                    .fill(Color.blue)
+                    .frame(width: 16, height: 16)
+            }
+
             centerImage
         }
         .frame(width: RadialMenuView.size, height: RadialMenuView.size)
         .scaleEffect(currentAction.direction == .maximize ? 0.85 : 1)
+        .onReceive(NotificationCenter.default.publisher(for: .radialMenuCenterChanged)) { _ in
+            if self.isLive {
+                self.showsCenterDot = LoopManager.mouseInCenter
+            }
+        }
         .onReceive(NotificationCenter.default.publisher(for: .updateUIDirection)) { notification in
             if self.isLive, let action = notification.userInfo?["action"] as? WindowAction {
                 self.update(to: action)
