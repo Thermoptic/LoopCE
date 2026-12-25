@@ -236,8 +236,8 @@ struct AppearanceSettingsView: View {
             if theme == .standard {
                 SettingsSection("Accent color") {
                     Toggle("Use the system accent color", isOn: $useSystemAccentColor)
-                    Toggle("Gradient", isOn: $useGradient)
                     if !useSystemAccentColor {
+                        Toggle("Gradient", isOn: $useGradient)
                         HStack {
                             Text("Colors")
                             ColorWell(color: $customAccentColor).frame(width: 44, height: 24)

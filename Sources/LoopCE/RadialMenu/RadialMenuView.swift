@@ -51,7 +51,7 @@ struct RadialMenuView: View {
 
     /// The size of the whole drawing. The themes need room around the ring for glow and shadows.
     static var canvasSize: CGFloat {
-        Defaults[.theme] == .standard ? size : DuskRingView.canvasSize
+        DuskRingView.canvasSize
     }
 
     var body: some View {
@@ -69,7 +69,7 @@ struct RadialMenuView: View {
         }
         .frame(width: RadialMenuView.size, height: RadialMenuView.size)
         .scaleEffect(currentAction.direction == .maximize ? 0.85 : 1)
-        .frame(width: canvas, height: canvas)
+        .frame(width: RadialMenuView.canvasSize, height: RadialMenuView.canvasSize)
         .onReceive(NotificationCenter.default.publisher(for: .radialMenuCenterChanged)) { _ in
             if self.isLive {
                 self.showsCenterDot = LoopManager.mouseInCenter
@@ -90,10 +90,6 @@ struct RadialMenuView: View {
     /// The theme that was asked for, or else the one the user has chosen
     private var theme: Theme {
         shownTheme ?? chosenTheme
-    }
-
-    private var canvas: CGFloat {
-        theme == .standard ? RadialMenuView.size : DuskRingView.canvasSize
     }
 
     /// Where a themed ring points. The picture in Settings has nothing to aim at.
@@ -150,60 +146,18 @@ struct RadialMenuView: View {
     }
 
     private var standardRing: some View {
-        ZStack {
-            RingEffectView(cornerRadius: outerRadius, thickness: thickness)
-
-            LinearGradient(
-                gradient: Gradient(colors: [Color(LoopAccent.primary(for: theme)), Color(LoopAccent.secondary(for: theme))]),
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-            .mask(selection)
-            .mask(ring)
-
-            RoundedRectangle(cornerRadius: outerRadius)
-                .strokeBorder(Color.primary.opacity(0.15), lineWidth: 1)
-
-            RoundedRectangle(cornerRadius: max(outerRadius - thickness, 0))
-                .strokeBorder(Color.primary.opacity(0.15), lineWidth: 1)
-                .padding(thickness - 1)
-        }
+        StandardRingView(
+            angle: angle,
+            showsSegment: showsSegment && !(isExample && shownTheme != nil),
+            fills: currentAction.direction.shouldFillRadialMenu,
+            cornerRadius: outerRadius,
+            isCircle: isCircle,
+            thickness: thickness
+        )
     }
 
     private var isLive: Bool {
         window != nil || showsWarning
-    }
-
-    private var ring: some View {
-        RoundedRectangle(cornerRadius: outerRadius)
-            .strokeBorder(Color.black, lineWidth: thickness)
-    }
-
-    private var selection: some View {
-        let direction = currentAction.direction
-
-        return ZStack {
-            Rectangle()
-                .fill(Color.black)
-                .opacity(direction.shouldFillRadialMenu ? 1 : 0)
-
-            segment
-                .opacity(showsSegment ? 1 : 0)
-        }
-    }
-
-    private var segment: some View {
-        ZStack {
-            if isCircle {
-                DirectionSelectorCircleSegment(angle: angle, radialMenuSize: RadialMenuView.size)
-            } else {
-                DirectionSelectorSquareSegment(
-                    angle: angle,
-                    radialMenuCornerRadius: cornerRadius,
-                    radialMenuThickness: thickness
-                )
-            }
-        }
     }
 
     private var centerImage: some View {
@@ -248,52 +202,5 @@ struct RadialMenuView: View {
         withAnimation(animate ? animationConfiguration.radialMenuAngle : nil) {
             angle += difference
         }
-    }
-}
-
-/// The blurred ring behind the menu. NSVisualEffectView's maskImage is used instead of a SwiftUI mask,
-/// which doesn't reliably clip a behind-window blur on Catalina.
-struct RingEffectView: NSViewRepresentable {
-    let cornerRadius: CGFloat
-    let thickness: CGFloat
-
-    func makeNSView(context _: Context) -> NSVisualEffectView {
-        let view = ClickThroughEffectView()
-        view.material = .hudWindow
-        view.blendingMode = .behindWindow
-        view.state = .active
-        view.maskImage = mask()
-        return view
-    }
-
-    func updateNSView(_ view: NSVisualEffectView, context _: Context) {
-        view.maskImage = mask()
-    }
-
-    private func mask() -> NSImage {
-        let radius = cornerRadius
-        let thickness = self.thickness
-        let size = NSSize(width: RadialMenuView.size, height: RadialMenuView.size)
-
-        return NSImage(size: size, flipped: false) { rect in
-            let innerRadius = max(radius - thickness, 0)
-            let path = NSBezierPath(roundedRect: rect, xRadius: radius, yRadius: radius)
-            path.append(NSBezierPath(
-                roundedRect: rect.insetBy(dx: thickness, dy: thickness),
-                xRadius: innerRadius,
-                yRadius: innerRadius
-            ))
-            path.windingRule = .evenOdd
-            NSColor.black.setFill()
-            path.fill()
-            return true
-        }
-    }
-}
-
-/// Lets clicks through to the button behind, for the theme tiles in Settings
-private class ClickThroughEffectView: NSVisualEffectView {
-    override func hitTest(_: NSPoint) -> NSView? {
-        nil
     }
 }

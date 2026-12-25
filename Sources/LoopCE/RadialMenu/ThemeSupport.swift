@@ -77,7 +77,7 @@ enum Theme: Int, Codable, CaseIterable, Identifiable {
     /// The center dot of the radial menu
     var dotColor: Color {
         switch self {
-        case .standard: return Color.blue
+        case .standard: return Color(LoopAccent.primary(for: .standard))
         case .dusk: return DuskColors.blue
         case .porcelain: return Color(red: 0.93, green: 0.52, blue: 0.42)
         case .ember: return Color(red: 0.95, green: 0.55, blue: 0.22)

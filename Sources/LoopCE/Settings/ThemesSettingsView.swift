@@ -66,12 +66,9 @@ struct ThemesSettingsView: View {
         }
     }
 
+    // The drawings are larger than a tile, and are shrunk to fit it
     private func picture(of item: Theme) -> some View {
-        // The themed drawings are larger than the standard one, and are shrunk to the same tile.
-        // The standard one is left as it is, since its blur is an AppKit view that can't be scaled.
-        let scale: CGFloat = item == .standard ? 1 : 0.7
-
-        return RadialMenuView(window: nil, startingAction: WindowAction(.rightHalf), isExample: true, shownTheme: item)
-            .scaleEffect(scale)
+        RadialMenuView(window: nil, startingAction: WindowAction(.rightHalf), isExample: true, shownTheme: item)
+            .scaleEffect(0.7)
     }
 }

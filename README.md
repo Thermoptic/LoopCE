@@ -82,7 +82,7 @@ For those who want a window in exactly the same spot, down to the pixel.
 
 <img src="Resources/screenshots/themes.png" width="720" alt="The Themes page with eight radial menu themes, Sunset selected">
 
-Eight looks for the radial menu. Click one to use it; the chosen one gets a frame around it. It moves on its own, and the others come to life when you point at them.
+Eight looks for the radial menu. **Standard** follows the accent color of macOS. Click one to use it; the chosen one gets a frame around it. It moves on its own, and the others come to life when you point at them.
 
 The other pages are **Behavior**, **Appearance**, **Advanced** and **About**.
 

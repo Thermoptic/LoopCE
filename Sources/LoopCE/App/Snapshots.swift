@@ -21,7 +21,7 @@ enum Snapshots {
         let radial = RadialMenuView(window: nil, startingAction: WindowAction(.topRightQuarter), isExample: true)
         draw(NSHostingView(rootView: radial), size: NSSize(width: 100, height: 100), to: folder, name: "radial")
         let theme = Defaults[.theme]
-        for themed in Theme.allCases where themed != .standard {
+        for themed in Theme.allCases {
             Defaults[.theme] = themed
             let menu = RadialMenuView(window: nil, startingAction: WindowAction(.topRightQuarter), isExample: true)
             let canvas = DuskRingView.canvasSize
