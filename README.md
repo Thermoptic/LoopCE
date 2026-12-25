@@ -54,6 +54,38 @@ Let go of the trigger key to move the window. All of this can be changed in Sett
 
 X and Y of a placement are measured from the top left corner of the free screen area: below the menu bar, beside the Dock and outside the reserved area. Pixel placements ignore the padding setting.
 
+## A tour of the settings
+
+The windows below are from LoopCE 0.9.0.
+
+### Keybinds
+
+<img src="Resources/screenshots/keybinds.png" width="720" alt="The Keybinds page, with the trigger key options and the list of keybinds">
+
+This is where you decide how Loop is opened and what the keys do.
+
+- **Trigger key:** the key you hold to open Loop. You can also trigger on a double-click of it, or by dragging with the middle mouse button, and add a short delay.
+- **Keybinds:** one row per action, with its keys on the left and what it does in the menu. **Add** makes a new one and **Restore Defaults…** starts over.
+- **Cycles:** rows set to Cycle step through several sizes each time you press the key again. **Edit** changes the steps.
+
+### Placements
+
+<img src="Resources/screenshots/placements.png" width="720" alt="The Placements page, showing Reserved area and Radial menu directions">
+
+For those who want a window in exactly the same spot, down to the pixel.
+
+- **My placements** (above the part shown here): your own positions and sizes, with keys of their own.
+- **Reserved area:** the number of pixels along each edge that windows must stay out of. In the picture, 30 pixels are kept free at the bottom.
+- **Radial menu directions:** what each of the eight directions and the center do. Here, up maximizes and the center does Almost Maximize.
+
+### Themes
+
+<img src="Resources/screenshots/themes.png" width="720" alt="The Themes page with eight radial menu themes, Sunset selected">
+
+Eight looks for the radial menu. Click one to use it; the chosen one gets a frame around it. It moves on its own, and the others come to life when you point at them.
+
+The other pages are **Behavior**, **Appearance**, **Advanced** and **About**.
+
 ## Install
 
 1. Download the zip from [Releases](../../releases) and unzip it. It is built for Intel Macs.
@@ -85,7 +117,7 @@ Based on **Loop 1.2.0** (December 2024). Later versions rely more heavily on Swi
 
 | Loop | LoopCE |
 |---|---|
-| Settings window built on Luminare (macOS 13) | New, plainer settings window |
+| Settings window built on Luminare (macOS 13) | New settings window, written for Catalina |
 | `MenuBarExtra`, SwiftUI app | `NSStatusItem`, `NSApplication` |
 | `SMAppService` login item | LaunchAgent |
 | SF Symbols | Images built into AppKit, and key symbols as text |
