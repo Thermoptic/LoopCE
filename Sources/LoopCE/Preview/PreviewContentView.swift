@@ -41,15 +41,17 @@ class PreviewContentView: NSView {
             let wash = NSView()
             wash.wantsLayer = true
             wash.layer?.backgroundColor = NSColor(srgbRed: 0.47, green: 0.20, blue: 0.30, alpha: 0.22).cgColor
+            wash.layer?.cornerRadius = Defaults[.previewCornerRadius]
             wash.autoresizingMask = [.width, .height]
             wash.frame = effectView.bounds
             effectView.addSubview(wash)
 
-            borderView.layer?.shadowColor = DuskColors.previewBlue.cgColor
-            borderView.layer?.shadowOpacity = 0.9
-            borderView.layer?.shadowRadius = 8
-            borderView.layer?.shadowOffset = .zero
-            borderView.layer?.masksToBounds = false
+            // Set on the view, since AppKit overwrites a shadow set on its layer
+            let glow = NSShadow()
+            glow.shadowColor = DuskColors.previewBlue.withAlphaComponent(0.9)
+            glow.shadowBlurRadius = 10
+            glow.shadowOffset = .zero
+            borderView.shadow = glow
         }
     }
 
