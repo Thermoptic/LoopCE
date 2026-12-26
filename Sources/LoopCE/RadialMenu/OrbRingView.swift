@@ -14,7 +14,6 @@ struct OrbRingView: View {
     let aim: Double?
     let embraces: Bool
     let thickness: CGFloat
-    let blurs: Bool
 
     @Environment(\.themeIsStill) private var isStill
 
@@ -24,11 +23,10 @@ struct OrbRingView: View {
     @State private var time: Double = 0
 
     // Written out, because the generated one would be private
-    init(aim: Double?, embraces: Bool, thickness: CGFloat, blurs: Bool) {
+    init(aim: Double?, embraces: Bool, thickness: CGFloat) {
         self.aim = aim
         self.embraces = embraces
         self.thickness = thickness
-        self.blurs = blurs
     }
 
     private static let sky = Color(red: 0.60, green: 0.80, blue: 0.90)
@@ -74,12 +72,9 @@ struct OrbRingView: View {
     }
 
     private var backdrop: some View {
-        ZStack {
-            if blurs {
-                GlassDisc(diameter: 112)
-                    .frame(width: 112, height: 112)
-            }
-        }
+        Circle()
+            .fill(Color.white.opacity(0.14))
+            .frame(width: 116, height: 116)
     }
 
     private var glow: some View {

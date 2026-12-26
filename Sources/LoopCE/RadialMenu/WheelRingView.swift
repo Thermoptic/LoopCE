@@ -13,7 +13,7 @@ struct WheelRingView: View {
     let aim: Double?
     let embraces: Bool
     let thickness: CGFloat
-    let blurs: Bool
+    let isLive: Bool
 
     @Environment(\.themeIsStill) private var isStill
 
@@ -23,11 +23,11 @@ struct WheelRingView: View {
     @State private var turn: Double = 0
 
     // Written out, because the generated one would be private
-    init(aim: Double?, embraces: Bool, thickness: CGFloat, blurs: Bool) {
+    init(aim: Double?, embraces: Bool, thickness: CGFloat, isLive: Bool) {
         self.aim = aim
         self.embraces = embraces
         self.thickness = thickness
-        self.blurs = blurs
+        self.isLive = isLive
     }
 
     private static func color(_ red: Double, _ green: Double, _ blue: Double) -> Color {
@@ -77,12 +77,8 @@ struct WheelRingView: View {
 
     private var backdrop: some View {
         ZStack {
-            if blurs {
-                GlassDisc(diameter: 124)
-                    .frame(width: 124, height: 124)
-            }
             Circle()
-                .fill(WheelRingView.color(0.24, 0.25, 0.28).opacity(blurs ? 0.60 : 0.92))
+                .fill(WheelRingView.color(0.24, 0.25, 0.28).opacity(isLive ? 0.62 : 0.92))
                 .frame(width: 124, height: 124)
                 .overlay(Circle().stroke(Color.white.opacity(0.10), lineWidth: 1))
                 .shadow(color: Color.black.opacity(0.35), radius: 8, x: 0, y: 4)

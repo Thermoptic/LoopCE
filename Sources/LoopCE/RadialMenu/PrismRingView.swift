@@ -14,7 +14,7 @@ struct PrismRingView: View {
     let aim: Double?
     let embraces: Bool
     let thickness: CGFloat
-    let blurs: Bool
+    let isLive: Bool
 
     @Environment(\.themeIsStill) private var isStill
 
@@ -25,11 +25,11 @@ struct PrismRingView: View {
     @State private var time: Double = 0
 
     // Written out, because the generated one would be private
-    init(aim: Double?, embraces: Bool, thickness: CGFloat, blurs: Bool) {
+    init(aim: Double?, embraces: Bool, thickness: CGFloat, isLive: Bool) {
         self.aim = aim
         self.embraces = embraces
         self.thickness = thickness
-        self.blurs = blurs
+        self.isLive = isLive
     }
 
     // Starts and ends with the same color, so that there is no seam
@@ -112,15 +112,9 @@ struct PrismRingView: View {
     }
 
     private var dish: some View {
-        ZStack {
-            if blurs {
-                GlassDisc(diameter: 106)
-                    .frame(width: 106, height: 106)
-            }
-            Circle()
-                .fill(Color.white.opacity(blurs ? 0.10 : 0.55))
-                .frame(width: 106, height: 106)
-        }
+        Circle()
+            .fill(Color.white.opacity(isLive ? 0.20 : 0.55))
+            .frame(width: 106, height: 106)
     }
 
     /// The soft colored light along the inside of the edge

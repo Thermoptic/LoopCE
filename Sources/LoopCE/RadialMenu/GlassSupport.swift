@@ -2,43 +2,11 @@
 //  GlassSupport.swift
 //  LoopCE
 //
-//  What the glass themes share: a real blur of what is behind the menu, and a piece of a ring.
+//  What the glass themes share: a piece of a ring.
+//  They are see-through without blurring what is behind: on Catalina the blur showed as a square plate.
 //
 
 import SwiftUI
-
-/// A round pane of frosted glass. Only for the live menu: an AppKit view can't be scaled into a theme tile.
-struct GlassDisc: NSViewRepresentable {
-    let diameter: CGFloat
-
-    func makeNSView(context _: Context) -> NSVisualEffectView {
-        let view = GlassEffectView()
-        // Another alphaValue or appearance here left a pale square behind the menu
-        view.material = .hudWindow
-        view.blendingMode = .behindWindow
-        view.state = .active
-        view.maskImage = mask()
-        return view
-    }
-
-    func updateNSView(_: NSVisualEffectView, context _: Context) {}
-
-    private func mask() -> NSImage {
-        let size = NSSize(width: diameter, height: diameter)
-        return NSImage(size: size, flipped: false) { rect in
-            NSColor.black.setFill()
-            NSBezierPath(ovalIn: rect).fill()
-            return true
-        }
-    }
-}
-
-/// Lets clicks through
-private class GlassEffectView: NSVisualEffectView {
-    override func hitTest(_: NSPoint) -> NSView? {
-        nil
-    }
-}
 
 /// Part of a ring with straight cut ends, around the middle of its frame. Angles are clockwise from the right.
 struct RingSector: Shape {
