@@ -78,15 +78,21 @@ struct PrismRingView: View {
         full += (fullTarget - full) * ThemeAnimation.ease
     }
 
+    // The colors turn inside circles that stay put. Turning a blurred view makes it shake on Catalina.
     private var colors: AngularGradient {
-        AngularGradient(gradient: Gradient(colors: PrismRingView.rainbow), center: .center)
+        let start: Double = hue.truncatingRemainder(dividingBy: 360)
+        return AngularGradient(
+            gradient: Gradient(colors: PrismRingView.rainbow),
+            center: .center,
+            startAngle: .degrees(start),
+            endAngle: .degrees(start + 360)
+        )
     }
 
     private func band(_ diameter: CGFloat, _ width: CGFloat) -> some View {
         Circle()
             .stroke(colors, lineWidth: width)
             .frame(width: diameter, height: diameter)
-            .rotationEffect(.degrees(hue))
     }
 
     /// The colored light on the table below, which leans toward the direction
@@ -144,14 +150,34 @@ struct PrismRingView: View {
         let arc: Double = 60 + full * 299
 
         return ZStack {
-            ThemeArc(center: gleam, length: arc, diameter: 100, width: 9, colors: [
-                Color.white.opacity(0.7), Color.white, Color.white.opacity(0.7)
-            ])
-            .blur(radius: 4)
-            ThemeArc(center: gleam, length: arc * 0.6, diameter: 101.5, width: 3, colors: [
-                Color.white, Color.white
-            ])
+            gleamArc(length: arc, diameter: 100, width: 9)
+                .blur(radius: 4)
+            gleamArc(length: arc * 0.6, diameter: 101.5, width: 3)
         }
         .opacity(0.45 + 0.55 * max(reach, full))
+    }
+
+    private func gleamArc(length: Double, diameter: CGFloat, width: CGFloat) -> some View {
+        GleamArc(center: gleam, length: length)
+            .stroke(Color.white, style: StrokeStyle(lineWidth: width, lineCap: .round))
+            .frame(width: diameter, height: diameter)
+    }
+}
+
+/// An arc drawn at its angle, so that the view itself never has to be turned
+private struct GleamArc: Shape {
+    let center: Double
+    let length: Double
+
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        path.addArc(
+            center: CGPoint(x: rect.midX, y: rect.midY),
+            radius: rect.width / 2,
+            startAngle: .degrees(center - length / 2),
+            endAngle: .degrees(center + length / 2),
+            clockwise: false
+        )
+        return path
     }
 }
