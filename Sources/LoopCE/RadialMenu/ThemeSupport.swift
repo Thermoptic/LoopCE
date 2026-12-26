@@ -17,6 +17,9 @@ enum Theme: Int, Codable, CaseIterable, Identifiable {
     case sunset = 5
     case tangerine = 6
     case frost = 7
+    case wheel = 8
+    case orb = 9
+    case prism = 10
 
     var id: Int { rawValue }
 
@@ -30,6 +33,9 @@ enum Theme: Int, Codable, CaseIterable, Identifiable {
         case .sunset: return "Sunset"
         case .tangerine: return "Tangerine"
         case .frost: return "Frost"
+        case .wheel: return "Wheel"
+        case .orb: return "Orb"
+        case .prism: return "Prism"
         }
     }
 
@@ -44,6 +50,9 @@ enum Theme: Int, Codable, CaseIterable, Identifiable {
         case .sunset: return ThemeColor.make(0.95, 0.64, 0.50)
         case .tangerine: return ThemeColor.make(0.95, 0.57, 0.27)
         case .frost: return ThemeColor.make(0.94, 0.955, 0.96)
+        case .wheel: return ThemeColor.make(0.55, 0.32, 0.92)
+        case .orb: return ThemeColor.make(0.60, 0.80, 0.90)
+        case .prism: return ThemeColor.make(0.45, 0.80, 1.00)
         }
     }
 
@@ -57,6 +66,9 @@ enum Theme: Int, Codable, CaseIterable, Identifiable {
         case .sunset: return ThemeColor.make(0.91, 0.28, 0.60)
         case .tangerine: return ThemeColor.make(0.84, 0.33, 0.17)
         case .frost: return ThemeColor.make(0.62, 0.70, 0.73)
+        case .wheel: return ThemeColor.make(0.89, 0.45, 0.29)
+        case .orb: return ThemeColor.make(0.96, 0.52, 0.22)
+        case .prism: return ThemeColor.make(1.00, 0.55, 0.90)
         }
     }
 
@@ -71,6 +83,9 @@ enum Theme: Int, Codable, CaseIterable, Identifiable {
         case .sunset: return ThemeColor.make(0.93, 0.45, 0.52).withAlphaComponent(0.22)
         case .tangerine: return ThemeColor.make(0.95, 0.55, 0.25).withAlphaComponent(0.18)
         case .frost: return NSColor.white.withAlphaComponent(0.25)
+        case .wheel: return ThemeColor.make(0.24, 0.25, 0.28).withAlphaComponent(0.40)
+        case .orb: return ThemeColor.make(0.85, 0.50, 0.68).withAlphaComponent(0.20)
+        case .prism: return ThemeColor.make(0.75, 0.78, 1.00).withAlphaComponent(0.18)
         }
     }
 
@@ -85,6 +100,9 @@ enum Theme: Int, Codable, CaseIterable, Identifiable {
         case .sunset: return Color.white
         case .tangerine: return Color(red: 0.90, green: 0.43, blue: 0.20)
         case .frost: return Color(red: 0.36, green: 0.40, blue: 0.42)
+        case .wheel: return Color.white
+        case .orb: return Color.white
+        case .prism: return Color(red: 0.55, green: 0.45, blue: 0.95)
         }
     }
 }

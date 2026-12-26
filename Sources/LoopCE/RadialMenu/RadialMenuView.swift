@@ -68,7 +68,7 @@ struct RadialMenuView: View {
             centerImage
         }
         .frame(width: RadialMenuView.size, height: RadialMenuView.size)
-        .scaleEffect(currentAction.direction == .maximize ? 0.85 : 1)
+        .scaleEffect(shrinks ? 0.85 : 1)
         .frame(width: RadialMenuView.canvasSize, height: RadialMenuView.canvasSize)
         .onReceive(NotificationCenter.default.publisher(for: .radialMenuCenterChanged)) { _ in
             if self.isLive {
@@ -80,6 +80,12 @@ struct RadialMenuView: View {
                 self.update(to: action)
             }
         }
+    }
+
+    // The blur of the glass themes is an AppKit view, which would stay behind if the drawing shrank
+    private var shrinks: Bool {
+        let isGlass: Bool = theme == .wheel || theme == .orb || theme == .prism
+        return currentAction.direction == .maximize && !isGlass
     }
 
     /// The dot never covers the ring
@@ -124,6 +130,21 @@ struct RadialMenuView: View {
                 EmberRingView(aim: aim, embraces: embraces, thickness: thickness)
             }
             moreRings(for: theme)
+            glassRings(for: theme)
+        }
+    }
+
+    private func glassRings(for theme: Theme) -> some View {
+        ZStack {
+            if theme == .wheel {
+                WheelRingView(aim: aim, embraces: embraces, thickness: thickness, blurs: !isExample)
+            }
+            if theme == .orb {
+                OrbRingView(aim: aim, embraces: embraces, thickness: thickness, blurs: !isExample)
+            }
+            if theme == .prism {
+                PrismRingView(aim: aim, embraces: embraces, thickness: thickness, blurs: !isExample)
+            }
         }
     }
 

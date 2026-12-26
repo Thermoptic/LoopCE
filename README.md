@@ -26,7 +26,7 @@ Things that Loop 1.2.0, which this is based on, doesn't have:
 - Windows that get there some other way (the green button, dragging) are moved out just afterwards.
 
 **Themes** (Settings → Themes)
-- **Standard** (a glossy ring in your macOS accent color), **Dusk**, **Porcelain**, **Ember**, **Mint**, **Sunset**, **Tangerine** and **Frost**.
+- **Standard** (a glossy ring in your macOS accent color), **Dusk**, **Porcelain**, **Ember**, **Mint**, **Sunset**, **Tangerine**, **Frost**, **Wheel**, **Orb** and **Prism**.
 - Each theme animates in its own way, depending on what you are aiming at. Completely unnecessary. Highly recommended.
 
 **Radial menu**
@@ -88,10 +88,10 @@ For those who want a window in exactly the same spot, down to the pixel.
 ### Themes
 
 <p align="center">
-  <img src="Resources/screenshots/themes.png" width="720" alt="The Themes page with eight radial menu themes, Sunset selected">
+  <img src="Resources/screenshots/themes.png" width="720" alt="The Themes page with radial menu themes, Sunset selected">
 </p>
 
-Eight looks for the radial menu. **Standard** follows the accent color of macOS. Click one to use it; the chosen one gets a frame around it. It moves on its own, and the others come to life when you point at them.
+Eleven looks for the radial menu (the picture shows the first eight). **Standard** follows the accent color of macOS. Click one to use it; the chosen one gets a frame around it. It moves on its own, and the others come to life when you point at them.
 
 The other pages are **Behavior**, **Appearance**, **Advanced** and **About**.
 
