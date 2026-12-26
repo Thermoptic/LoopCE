@@ -92,8 +92,10 @@ struct PrismRingView: View {
     /// The colored light on the table below, which leans toward the direction
     private var spill: some View {
         let radians: Double = gleam * Double.pi / 180
-        let x = CGFloat(cos(radians) * 11 * reach)
-        let y = CGFloat(sin(radians) * 11 * reach + 9 * (1 - reach) * (1 - full))
+        let lean: Double = 11 * reach
+        let rest: Double = 9 * (1 - reach) * (1 - full)
+        let x = CGFloat(cos(radians) * lean)
+        let y = CGFloat(sin(radians) * lean + rest)
 
         return band(100, 16)
             .blur(radius: 12)
