@@ -128,8 +128,12 @@ enum ThemeColor {
 enum ThemeAnimation {
     static let frameTime: Double = 1.0 / 60.0
 
-    /// Only runs while a view that listens to it is on screen
-    static let frames = Timer.publish(every: 1.0 / 60.0, on: .main, in: .common).autoconnect()
+    /// Only runs while a view that listens to it is on screen.
+    /// Every listener gets a timer of its own: on Catalina a shared one may not start again after it has stopped.
+    static let frames: AnyPublisher<Date, Never> = Deferred { () -> Publishers.Autoconnect<Timer.TimerPublisher> in
+        Timer.publish(every: 1.0 / 60.0, on: .main, in: .common).autoconnect()
+    }
+    .eraseToAnyPublisher()
 
     /// The part of the remaining way to cover in one frame: most of it in a quarter of a second
     static let ease: Double = 1 - exp(-12.0 / 60.0)

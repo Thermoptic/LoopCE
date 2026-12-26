@@ -55,9 +55,7 @@ struct DuskArcsView: View {
     @State private var motion = ArcMotion()
     @Environment(\.themeIsStill) private var isStill
 
-    // Only runs while a menu that uses it is on screen
     private static let frameTime: Double = 1.0 / 60.0
-    private static let frames = Timer.publish(every: frameTime, on: .main, in: .common).autoconnect()
 
     // Written out, because the generated one would be private
     init(aim: Double?, embraces: Bool) {
@@ -73,7 +71,7 @@ struct DuskArcsView: View {
             arc(at: motion.blue, length: motion.blueLength, color: DuskColors.blue)
                 .shadow(color: DuskColors.blue.opacity(0.9), radius: 5)
         }
-        .onReceive(DuskArcsView.frames) { _ in
+        .onReceive(ThemeAnimation.frames) { _ in
             if self.isStill { return }
             self.motion.step(by: DuskArcsView.frameTime, aim: self.aim, embraces: self.embraces)
         }
