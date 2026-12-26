@@ -76,7 +76,7 @@ struct OrbRingView: View {
     private var backdrop: some View {
         ZStack {
             if blurs {
-                GlassDisc(diameter: 112, isDark: false, strength: 0.75)
+                GlassDisc(diameter: 112)
                     .frame(width: 112, height: 112)
             }
         }

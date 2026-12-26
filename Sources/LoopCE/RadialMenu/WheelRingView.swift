@@ -78,11 +78,11 @@ struct WheelRingView: View {
     private var backdrop: some View {
         ZStack {
             if blurs {
-                GlassDisc(diameter: 124, isDark: true, strength: 0.85)
+                GlassDisc(diameter: 124)
                     .frame(width: 124, height: 124)
             }
             Circle()
-                .fill(WheelRingView.color(0.24, 0.25, 0.28).opacity(blurs ? 0.45 : 0.92))
+                .fill(WheelRingView.color(0.24, 0.25, 0.28).opacity(blurs ? 0.60 : 0.92))
                 .frame(width: 124, height: 124)
                 .overlay(Circle().stroke(Color.white.opacity(0.10), lineWidth: 1))
                 .shadow(color: Color.black.opacity(0.35), radius: 8, x: 0, y: 4)

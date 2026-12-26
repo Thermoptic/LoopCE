@@ -10,16 +10,13 @@ import SwiftUI
 /// A round pane of frosted glass. Only for the live menu: an AppKit view can't be scaled into a theme tile.
 struct GlassDisc: NSViewRepresentable {
     let diameter: CGFloat
-    let isDark: Bool
-    let strength: CGFloat
 
     func makeNSView(context _: Context) -> NSVisualEffectView {
         let view = GlassEffectView()
-        view.material = isDark ? .hudWindow : .popover
-        view.appearance = NSAppearance(named: isDark ? .darkAqua : .aqua)
+        // Another alphaValue or appearance here left a pale square behind the menu
+        view.material = .hudWindow
         view.blendingMode = .behindWindow
         view.state = .active
-        view.alphaValue = strength
         view.maskImage = mask()
         return view
     }

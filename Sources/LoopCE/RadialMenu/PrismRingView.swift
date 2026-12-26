@@ -114,7 +114,7 @@ struct PrismRingView: View {
     private var dish: some View {
         ZStack {
             if blurs {
-                GlassDisc(diameter: 106, isDark: false, strength: 0.7)
+                GlassDisc(diameter: 106)
                     .frame(width: 106, height: 106)
             }
             Circle()
