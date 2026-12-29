@@ -10,7 +10,7 @@ But wait. You're on **Catalina**? Ouch. Loop wants macOS 13 or later.
 
 Don't worry, I fixed it. Here you go: **LoopCE**, an unofficial port of Loop to macOS 10.15, with a few extra toys that wandered in along the way.
 
-> **Status: early version.** Developed and tried on macOS 11. It has not yet been tested on Catalina itself, which we admit is a bit funny for a Catalina Edition.
+> **Status: early version.** Developed on macOS 11, and built and tried on Catalina.
 
 ## New in LoopCE
 
@@ -97,7 +97,7 @@ The other pages are **Behavior**, **Appearance**, **Advanced** and **About**.
 
 ## Install
 
-1. Download **LoopCE-0.10.2.zip** from [Releases](../../releases) and unzip it. It is built for Intel Macs.
+1. Download **LoopCE-0.11.4.zip** from [Releases](../../releases) and unzip it. It is built for Intel Macs.
 2. Move it to Applications. The first time, right-click it and choose **Open**, since it isn't notarized by Apple.
 3. Turn on LoopCE under System Preferences → Security & Privacy → Privacy → **Accessibility**. It starts working within a second.
 
