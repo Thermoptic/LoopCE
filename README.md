@@ -12,6 +12,8 @@ Don't worry, I fixed it. Here you go: **LoopCE**, an unofficial port of Loop to 
 
 > **Status: early version.** Developed on macOS 11, and built and tried on Catalina.
 
+**[⬇ Download LoopCE 0.11.4](https://github.com/Thermoptic/LoopCE/raw/main/downloads/LoopCE-0.11.4.zip)** (Intel Macs, macOS 10.15 or later)
+
 ## New in LoopCE
 
 Things that Loop 1.2.0, which this is based on, doesn't have:
@@ -97,7 +99,7 @@ The other pages are **Behavior**, **Appearance**, **Advanced** and **About**.
 
 ## Install
 
-1. Download **LoopCE-0.11.4.zip** from [Releases](../../releases) and unzip it. It is built for Intel Macs.
+1. Download **[LoopCE-0.11.4.zip](https://github.com/Thermoptic/LoopCE/raw/main/downloads/LoopCE-0.11.4.zip)** and unzip it. It is built for Intel Macs.
 2. Move it to Applications. The first time, right-click it and choose **Open**, since it isn't notarized by Apple.
 3. Turn on LoopCE under System Preferences → Security & Privacy → Privacy → **Accessibility**. It starts working within a second.
 
